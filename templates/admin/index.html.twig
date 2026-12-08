@@ -1,6 +1,65 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Přehled{% endblock %}
 
 {% block body %}
+<header class="page-head">
+    <div>
+        <h1>Ahoj{{ profile ? ', ' ~ profile.firstName }} 👋</h1>
+        <p class="page-subtitle">Tady spravuješ obsah svého webu.</p>
+    </div>
+    <a href="{{ path('app_home') }}" class="btn btn-secondary" target="_blank" rel="noopener">Zobrazit web ↗</a>
+</header>
 
+{% if not profile %}
+    <div class="notice">
+        Zatím nemáš vyplněný profil – úvodní stránka webu bez něj bude prázdná.
+        <a href="{{ path('app_admin_profile_new') }}">Vyplnit profil →</a>
+    </div>
+{% endif %}
 
+<section class="stat-grid">
+    {% for stat in [
+        {label: 'Projekty', value: projectCount, route: 'app_admin_project', add: 'app_admin_project_new'},
+        {label: 'Zkušenosti', value: experienceCount, route: 'app_admin_experience', add: 'app_admin_experience_new'},
+        {label: 'Kategorie dovedností', value: skillCategoryCount, route: 'app_admin_skill_category', add: 'app_admin_skill_category_new'},
+        {label: 'Dovednosti', value: skillCount, route: 'app_admin_skill_category', add: null},
+    ] %}
+        <div class="card stat">
+            <a href="{{ path(stat.route) }}" class="stat-link">
+                <span class="stat-value">{{ stat.value }}</span>
+                <span class="stat-label">{{ stat.label }}</span>
+            </a>
+            {% if stat.add %}
+                <a href="{{ path(stat.add) }}" class="stat-add" aria-label="Přidat – {{ stat.label }}">+</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Naposledy přidané projekty</h2>
+        <a href="{{ path('app_admin_project') }}" class="link">Všechny projekty →</a>
+    </div>
+    {% if latestProjects is empty %}
+        {{ ui.empty_state('Zatím tu nejsou žádné projekty.', path('app_admin_project_new'), 'Přidat projekt') }}
+    {% else %}
+        <ul class="list">
+            {% for project in latestProjects %}
+                <li>
+                    <a href="{{ path('app_admin_project_show', {slug: project.slug}) }}" class="list-item">
+                        <img src="{{ asset('images/projects/' ~ project.sImage) }}" alt="" class="thumb" loading="lazy">
+                        <span class="list-main">
+                            <strong>{{ project.name }}</strong>
+                            <small>{{ project.date|date('Y') }} · {{ project.type.label }}</small>
+                        </span>
+                        <span class="list-arrow" aria-hidden="true">→</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
 {% endblock %}

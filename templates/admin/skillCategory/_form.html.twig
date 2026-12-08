@@ -1,16 +1,26 @@
-{{ form_start(form, { attr: { class: 'my-form' } }) }}
-    {{ form_row(form.position) }}
-    {{ form_row(form.name) }}
-    <div id="skills"
-        data-prototype="{{ form_widget(form.skills.vars.prototype)|e('html_attr') }}">
-        {% for skillForm in form.skills %}
-            <div class="skill-item">
-                {{ form_widget(skillForm) }}
-                <button type="button" class="remove-skill">Remove skill</button>
-            </div>
-        {% endfor %}
-    </div>
+{% form_theme form 'admin/_form_theme.html.twig' %}
+{{ form_start(form, {attr: {class: 'admin-form', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <section class="card">
+        <div class="form-cols form-cols--narrow">
+            {{ form_row(form.name) }}
+            {{ form_row(form.position) }}
+        </div>
+    </section>
 
-    <button type="button" id="add-skill">Add skill</button>
-    {{ form_row(form.save, { label: submit_label|default('Save') }) }}
+    <section class="card">
+        <h2 class="card-title">Dovednosti v kategorii</h2>
+        {{ form_errors(form.skills) }}
+        <div class="skill-list"
+             data-skill-collection
+             data-prototype="{{ include('admin/skillCategory/_skill_item.html.twig', {skillForm: form.skills.vars.prototype})|e('html_attr') }}">
+            {% for skillForm in form.skills %}
+                {{ include('admin/skillCategory/_skill_item.html.twig') }}
+            {% endfor %}
+        </div>
+        {% do form.skills.setRendered %}
+        <button type="button" class="btn btn-secondary" data-skill-add>+ Přidat dovednost</button>
+    </section>
+
+    {{ form_row(form.save) }}
 {{ form_end(form) }}

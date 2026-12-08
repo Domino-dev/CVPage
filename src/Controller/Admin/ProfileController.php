@@ -5,9 +5,8 @@ namespace App\Controller\Admin;
 use App\Entity\Profile;
 use App\Form\ProfileFormType;
 use App\Repository\ProfileRepository;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,6 +17,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ProfileController extends AbstractController
 {
+    public function __construct(
+        private LoggerInterface $logger,
+    ) {
+    }
+
     #[Route('/admin/profile', name: 'app_admin_profile')]
     public function index(ProfileRepository $profileRepository): RedirectResponse{
         $profile = $profileRepository->findOneBy([]);
@@ -36,8 +40,13 @@ final class ProfileController extends AbstractController
     }
 
     #[Route('/admin/profile/new',name:'app_admin_profile_new')]
-    public function new(Request $request, EntityManagerInterface $emi): Response|RedirectResponse{
-        
+    public function new(Request $request, EntityManagerInterface $emi, ProfileRepository $profileRepository): Response{
+
+        // web počítá s jediným profilem
+        if ($existing = $profileRepository->findOneBy([])) {
+            return $this->redirectToRoute('app_admin_profile_show', ['id' => $existing->getId()]);
+        }
+
         $profile = new Profile();
 
         $form = $this->createForm(ProfileFormType::class,$profile);
@@ -52,14 +61,11 @@ final class ProfileController extends AbstractController
                 $emi->persist($profile);
                 $emi->flush();
 
-                $this->addFlash('success', 'The profile has been successfully updated!');
+                $this->addFlash('success', 'Profil byl vytvořen.');
                 return $this->redirectToRoute('app_admin_profile_show',['id' => $profile->getId()]);
-            } catch (UniqueConstraintViolationException $ex) {
-                // LOG
-            } catch (Exception $ex){
-                // LOG
             } catch (\Throwable $ex){
-                // LOG
+                $this->logger->error('Uložení profilu selhalo.', ['exception' => $ex]);
+                $this->addFlash('error', 'Profil se nepodařilo uložit.');
             }
         }
 
@@ -77,39 +83,31 @@ final class ProfileController extends AbstractController
         if($form->isSubmitted() && $form->isValid()){
             try{
                 $emi->flush();
-                $this->addFlash('success', 'The profile has been successfully updated!');
+                $this->addFlash('success', 'Profil byl uložen.');
                 return $this->redirectToRoute('app_admin_profile_show',['id' => $profile->getId()]);
-            } catch (UniqueConstraintViolationException $ex) {
-                // LOG
-            } catch (Exception $ex){
-                // LOG
             } catch (\Throwable $ex){
-                // LOG
+                $this->logger->error('Uložení profilu selhalo.', ['exception' => $ex]);
+                $this->addFlash('error', 'Profil se nepodařilo uložit.');
             }
         }
 
         return $this->render('admin/profile/edit.html.twig',[
-            'form' => $form
+            'form' => $form,
+            'profile' => $profile,
         ]);
     }
 
     #[Route('/admin/profile/delete/{id<\d+>}',name: 'app_admin_profile_delete', methods: ['POST'])]
-    public function deleteProject(Request $request,Profile $profile, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(Request $request,Profile $profile, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
 
         if ($this->isCsrfTokenValid('delete' . $profile->getId(),$submittedToken)){
             $emi->remove($profile);
             $emi->flush();
 
-            $this->addFlash(
-               'success',
-               'Project has been delete!'
-            );
+            $this->addFlash('success', 'Profil byl smazán.');
         } else {
-            $this->addFlash(
-                'error',
-                'Something went wrong!'
-            );
+            $this->addFlash('error', 'Neplatný bezpečnostní token, zkuste to prosím znovu.');
         }
 
         return $this->redirectToRoute('app_admin_profile');

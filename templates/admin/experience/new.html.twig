@@ -1,8 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Nová zkušenost{% endblock %}
+
 {% block body %}
-<a href='{{ path('app_admin_experience') }}'>Back</a>
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <a href="{{ path('app_admin_experience') }}" class="page-back"><span aria-hidden="true">←</span> Zkušenosti</a>
+        <h1>Nová zkušenost</h1>
+    </div>
+</header>
+
 {{ include('admin/experience/_form.html.twig') }}
-</div>
 {% endblock %}

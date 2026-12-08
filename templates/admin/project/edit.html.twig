@@ -1,8 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Upravit – {{ project.name }}{% endblock %}
+
 {% block body %}
-<a href='{{ path('app_admin_project') }}'>Back</a>
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <a href="{{ path('app_admin_project_show', {slug: project.slug}) }}" class="page-back"><span aria-hidden="true">←</span> Detail projektu</a>
+        <h1>Upravit projekt</h1>
+    </div>
+</header>
+
 {{ include('admin/project/_form.html.twig') }}
-</div>
 {% endblock %}

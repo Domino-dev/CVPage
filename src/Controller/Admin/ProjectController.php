@@ -25,11 +25,12 @@ final class ProjectController extends AbstractController
     public function index(ProjectRepository $projectRepository): Response
     {
         return $this->render('admin/project/index.html.twig', [
-            'projects' => $projectRepository->findAll()
+            'projects' => $projectRepository->findBy([], ['date' => 'DESC'])
         ]);
     }
 
-    #[Route('/admin/project/{slug}', name: 'app_admin_project_show')]
+    // priority: -1 – jinak by "/admin/project/new" spadlo do téhle routy jako slug "new"
+    #[Route('/admin/project/{slug}', name: 'app_admin_project_show', priority: -1)]
     public function read(#[MapEntity(mapping: ['slug' => 'slug'])] Project $project): Response{
         return $this->render('admin/project/show.html.twig', [
             'project' => $project
@@ -41,28 +42,29 @@ final class ProjectController extends AbstractController
 
         $project = new Project();
 
-        $form = $this->createForm(ProjectFormType::class,$project);
+        $form = $this->createForm(ProjectFormType::class, $project, ['images_required' => true]);
 
         $form->handleRequest($request);
 
         if($form->isSubmitted() && $form->isValid()){
 
-            $imagesUplaodDir = $this->getParameter('projects_uploads_directory');
+            $imagesUploadDir = $this->getParameter('projects_uploads_directory');
 
-            $project->setSlug($slugService->generateUnique($form->get('name')->getData(),Project::class));
+            $project->setSlug($slugService->generateUnique($project->getName(), Project::class));
 
-            /** @var UploadedFile $image */
+            /** @var UploadedFile|null $mImage */
             $mImage = $form->get('mImage')->getData();
+            /** @var UploadedFile|null $sImage */
             $sImage = $form->get('sImage')->getData();
 
-            $projectService->createImages($project,$mImage,$sImage,$imagesUplaodDir);
+            $projectService->createImages($project,$mImage,$sImage,$imagesUploadDir);
 
             $project->setCreated(new DateTime());
 
             $emi->persist($project);
             $emi->flush();
 
-            $this->addFlash('success', 'Project has been successfully created!');
+            $this->addFlash('success', 'Projekt byl vytvořen.');
 
             return $this->redirectToRoute('app_admin_project_show',[
                 'slug' => $project->getSlug(),
@@ -75,7 +77,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route('/admin/project/edit/{slug}', name: 'app_admin_project_edit')]
-    public function edit(ProjectService $projectService, SlugService $slugService, #[MapEntity(mapping: ['slug' => 'slug'])] Project $project, Request $request, EntityManagerInterface $emi){
+    public function edit(ProjectService $projectService, SlugService $slugService, #[MapEntity(mapping: ['slug' => 'slug'])] Project $project, Request $request, EntityManagerInterface $emi): Response{
 
         $oldSImage = $project->getSImage();
         $oldMImage = $project->getMImage();
@@ -88,12 +90,13 @@ final class ProjectController extends AbstractController
 
             $imagesUploadDir = $this->getParameter('projects_uploads_directory');
 
-            $project->setSlug($slugService->generateUnique($form->get('name')->getData(),Project::class));
+            $project->setSlug($slugService->generateUnique($project->getName(), Project::class, current: $project));
 
-            /** @var UploadedFile $image */
+            /** @var UploadedFile|null $mImage */
             $mImage = $form->get('mImage')->getData();
+            /** @var UploadedFile|null $sImage */
             $sImage = $form->get('sImage')->getData();
-                 
+
             if ($mImage) {
                 if ($oldMImage) {
                     $projectService->deleteImages($oldMImage, '', $imagesUploadDir);
@@ -114,42 +117,37 @@ final class ProjectController extends AbstractController
 
             $emi->flush();
 
-            $this->addFlash('success', 'The project has been successfully updated!');
+            $this->addFlash('success', 'Projekt byl uložen.');
 
             return $this->redirectToRoute('app_admin_project_show',['slug' => $project->getSlug()]);
         }
 
-        return $this->render('/admin/project/edit.html.twig',[
+        return $this->render('admin/project/edit.html.twig',[
             'form' => $form,
+            'project' => $project,
+            'currentSImage' => $oldSImage,
+            'currentMImage' => $oldMImage,
         ]);
     }
 
     #[Route('/admin/project/delete/{slug}',name: 'app_admin_project_delete', methods: ['POST'])]
-    public function deleteProject(ProjectService $projectService, Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Project $project, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(ProjectService $projectService, Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Project $project, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
-
-        $imagesUploadDir = $this->getParameter('projects_uploads_directory');
-        $mImage = $project->getMImage();
-        $sImage = $project->getSImage();
-
-        
 
         if ($this->isCsrfTokenValid('delete' . $project->getSlug(),$submittedToken)){
 
-            $projectService->deleteImages($mImage,$sImage,$imagesUploadDir);
+            $projectService->deleteImages(
+                (string) $project->getMImage(),
+                (string) $project->getSImage(),
+                $this->getParameter('projects_uploads_directory'),
+            );
 
             $emi->remove($project);
             $emi->flush();
 
-            $this->addFlash(
-               'success',
-               'Project has been delete!'
-            );
+            $this->addFlash('success', 'Projekt byl smazán.');
         } else {
-            $this->addFlash(
-                'error',
-                'Something went wrong!'
-            );
+            $this->addFlash('error', 'Neplatný bezpečnostní token, zkuste to prosím znovu.');
         }
 
         return $this->redirectToRoute('app_admin_project');

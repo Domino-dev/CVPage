@@ -23,11 +23,12 @@ final class ExperienceController extends AbstractController
     public function index(ExperienceRepository $experienceRepository): Response
     {
         return $this->render('admin/experience/index.html.twig', [
-            'experience' => $experienceRepository->findAll(),
+            'experience' => $experienceRepository->findBy([], ['dateFrom' => 'DESC']),
         ]);
     }
 
-    #[Route('/admin/experience/{slug}', name: 'app_admin_experience_show')]
+    // priority: -1 – jinak by "/admin/experience/new" spadlo do téhle routy jako slug "new"
+    #[Route('/admin/experience/{slug}', name: 'app_admin_experience_show', priority: -1)]
     public function show(#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience): Response{
         return $this->render('admin/experience/show.html.twig', [
             'experience' => $experience
@@ -45,20 +46,18 @@ final class ExperienceController extends AbstractController
 
         if($form->isSubmitted() && $form->isValid()){
 
-            $experience->setSlug($slugService->generateUnique($form->get('company')->getData(),Experience::class));
-
+            $experience->setSlug($slugService->generateUnique($experience->getCompany(), Experience::class));
             $experience->setCreated(new \DateTime());
 
             $emi->persist($experience);
             $emi->flush();
 
-            $this->addFlash('success', 'Experience has been successfully created!');
+            $this->addFlash('success', 'Zkušenost byla vytvořena.');
 
             return $this->redirectToRoute('app_admin_experience_show',[
                 'slug' => $experience->getSlug(),
             ]);
         }
-
 
         return $this->render('admin/experience/new.html.twig',[
             'form' => $form,
@@ -66,44 +65,39 @@ final class ExperienceController extends AbstractController
     }
 
     #[Route('/admin/experience/edit/{slug}', name: 'app_admin_experience_edit')]
-    public function edit(#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, SlugService $slugService, Request $request, EntityManagerInterface $emi){
+    public function edit(#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, SlugService $slugService, Request $request, EntityManagerInterface $emi): Response{
         $form = $this->createForm(ExperienceFormType::class,$experience);
 
         $form->handleRequest($request);
 
         if($form->isSubmitted() && $form->isValid()){
 
-            $experience->setSlug($slugService->generateUnique($form->get('company')->getData(),Experience::class));
+            $experience->setSlug($slugService->generateUnique($experience->getCompany(), Experience::class, current: $experience));
 
             $emi->flush();
 
-            $this->addFlash('success', 'The experience has been successfully updated!');
+            $this->addFlash('success', 'Zkušenost byla uložena.');
 
             return $this->redirectToRoute('app_admin_experience_show',['slug' => $experience->getSlug()]);
         }
 
-        return $this->render('/admin/experience/edit.html.twig',[
+        return $this->render('admin/experience/edit.html.twig',[
             'form' => $form,
+            'experience' => $experience,
         ]);
     }
 
     #[Route('/admin/experience/delete/{slug}',name: 'app_admin_experience_delete', methods: ['POST'])]
-    public function deleteProject(Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
 
         if ($this->isCsrfTokenValid('delete' . $experience->getSlug(),$submittedToken)){
             $emi->remove($experience);
             $emi->flush();
 
-            $this->addFlash(
-               'success',
-               'Project has been delete!'
-            );
+            $this->addFlash('success', 'Zkušenost byla smazána.');
         } else {
-            $this->addFlash(
-                'error',
-                'Something went wrong!'
-            );
+            $this->addFlash('error', 'Neplatný bezpečnostní token, zkuste to prosím znovu.');
         }
 
         return $this->redirectToRoute('app_admin_experience');

@@ -15,7 +15,10 @@ class SlugService
         $this->slugify = new Slugify();
     }
 
-    public function generateUnique(string $text, string $entityClass, string $field = 'slug'): string
+    /**
+     * @param object|null $current upravovaná entita – její vlastní slug se nepočítá jako kolize
+     */
+    public function generateUnique(string $text, string $entityClass, string $field = 'slug', ?object $current = null): string
     {
         $base = $this->slugify->slugify($text);
         $slug = $base;
@@ -23,7 +26,7 @@ class SlugService
 
         $repo = $this->em->getRepository($entityClass);
 
-        while ($repo->findOneBy([$field => $slug])) {
+        while (($found = $repo->findOneBy([$field => $slug])) && $found !== $current) {
             $slug = $base . '-' . $i++;
         }
 

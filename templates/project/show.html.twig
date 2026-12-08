@@ -1,39 +1,40 @@
 {% extends 'base.html.twig' %}
-{% block title %}
-{{ project.name }} | Dominik Štěpánek
-{% endblock %}
-{% block body %}
+{% block title %}{{ project.name }} | Dominik Štěpánek{% endblock %}
+{% block meta_description %}{{ project.shortDescription|default(project.name) }}{% endblock %}
 
-<section class="article-sizing">
+{% block body %}
+{% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
+<article class="article-sizing">
     <div class="article">
-        <div class='back-button-wrapper'>
-            <a href='{{ path('app_home') }}#projects' class="button back"><span>←</span></a>
-        </div>
-        <div class="article-media">
-            <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}">
-            <div class="project-type-tag {{project.type.value}}">
-                <p>{{ project.type.value }}</p>
+        <a href="{{ path('app_home') }}#projects" class="button back">
+            <span aria-hidden="true">←</span> Zpět na projekty
+        </a>
+
+        <header class="article-header">
+            <div class="article-meta">
+                <span class="project-type-tag static {{ project.type.value }}">{{ project.type.label }}</span>
+                <time datetime="{{ project.date|date('Y-m-d') }}">{{ project.date|date('Y') }}</time>
             </div>
-        </div>
-        <div class="article-content">
-                <h1 class="article-title">{{project.name}}</h1>
-                {% set skills = project.skills|split(';') %}
-                {% if skills is not empty %}
-                <div class="tags">
+            <h1 class="article-title">{{ project.name }}</h1>
+            {% if project.shortDescription %}
+                <p class="article-lead">{{ project.shortDescription }}</p>
+            {% endif %}
+            {% if skills is not empty %}
+                <ul class="tags">
                     {% for skill in skills %}
-                        <p class='tag'>{{skill}}</p>
+                        <li class="tag">{{ skill }}</li>
                     {% endfor %}
-                </div>
-                {% endif %}
-            <div class="article-body">
-                <div class='article-content-short-description'>
-                    <p>{{project.shortDescription}}</p>
-                </div>
-                <div class='article-content-long-description'>
-                    {{project.longDescription |raw}}
-                </div>
-            </div>
+                </ul>
+            {% endif %}
+        </header>
+
+        <figure class="article-media">
+            <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}" fetchpriority="high">
+        </figure>
+
+        <div class="article-body article-content-long-description">
+            {{ project.longDescription|raw }}
         </div>
     </div>
-</section>
+</article>
 {% endblock %}

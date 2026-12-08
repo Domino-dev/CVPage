@@ -1,14 +1,40 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Zkušenosti{% endblock %}
 
 {% block body %}
-<h2>Experience</h2>
-<a href='{{path('app_admin_experience_new')}}'>Create new experience</a>
-<div id='experience'>
-{% for experienceSection in experience %}
-    <div class='experience-section'>
-        {{experienceSection.company}}
-        <a href='{{path('app_admin_experience_show',{'slug':experienceSection.slug})}}'>Detail</a>
+<header class="page-head">
+    <div>
+        <h1>Vzdělání a zkušenosti</h1>
+        <p class="page-subtitle">Seřazeno od nejnovějších.</p>
     </div>
-{% endfor %}
-</div>
+    <a href="{{ path('app_admin_experience_new') }}" class="btn btn-primary">+ Nová zkušenost</a>
+</header>
+
+{% if experience is empty %}
+    {{ ui.empty_state('Zatím tu nejsou žádné zkušenosti.', path('app_admin_experience_new'), 'Přidat první zkušenost') }}
+{% else %}
+    <div class="card card-flush">
+        <ul class="list">
+            {% for item in experience %}
+                <li class="list-row">
+                    <a href="{{ path('app_admin_experience_show', {slug: item.slug}) }}" class="list-item">
+                        <span class="list-date">
+                            {{ item.dateFrom|date('Y') }} – {{ item.dateTo ? item.dateTo|date('Y') : 'dosud' }}
+                        </span>
+                        <span class="list-main">
+                            <strong>{{ item.company }}</strong>
+                            <small>{{ item.position }}</small>
+                        </span>
+                        {% if item.longDescription|striptags|trim is empty %}
+                            <span class="badge">bez detailu</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ path('app_admin_experience_edit', {slug: item.slug}) }}" class="btn btn-secondary btn-sm">Upravit</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
 {% endblock %}

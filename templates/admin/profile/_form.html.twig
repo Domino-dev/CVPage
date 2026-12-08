@@ -1,10 +1,19 @@
-{{ form_start(form, { attr: { class: 'my-form' } }) }}
-    {{ form_row(form.firstName) }}
-    {{ form_row(form.lastName) }}
-    {{ form_row(form.location) }}
-    {{ form_row(form.position) }}
-    {{ form_row(form.shortDescription) }}
-    {{ form_row(form.longDescription) }}
+{% form_theme form 'admin/_form_theme.html.twig' %}
+{{ form_start(form, {attr: {class: 'admin-form', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <section class="card">
+        <div class="form-cols">
+            {{ form_row(form.firstName) }}
+            {{ form_row(form.lastName) }}
+        </div>
+        <div class="form-cols">
+            {{ form_row(form.position) }}
+            {{ form_row(form.location) }}
+        </div>
+        {{ form_row(form.email) }}
+        {{ form_row(form.shortDescription) }}
+        {{ form_row(form.longDescription) }}
+    </section>
 
-    {{ form_row(form.save, { label: submit_label|default('Save') }) }}
+    {{ form_row(form.save) }}
 {{ form_end(form) }}

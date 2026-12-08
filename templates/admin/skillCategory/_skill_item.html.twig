@@ -1,0 +1,5 @@
+<div class="skill-item{{ skillForm.name.vars.errors|length ? ' has-error' }}">
+    {{ form_widget(skillForm.name) }}
+    <button type="button" class="btn btn-ghost btn-icon" data-skill-remove aria-label="Odebrat dovednost">×</button>
+    {{ form_errors(skillForm.name) }}
+</div>

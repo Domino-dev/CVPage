@@ -1,31 +1,32 @@
 {% extends 'base.html.twig' %}
-{% block title %}
-Zkušenosti | Dominik Štěpánek
-{% endblock %}
-{% block body %}
+{% block title %}{{ experience.company }} | Dominik Štěpánek{% endblock %}
+{% block meta_description %}{{ experience.position }} – {{ experience.company }}{% endblock %}
 
-<section class="article-sizing">
+{% block body %}
+<article class="article-sizing">
     <div class="article">
-        <div class='back-button-wrapper'>
-            <a href='{{ path('app_home') }}#experience' class="button back"><span>←</span></a>
-        </div>
-        <div class="article-content">
-            <h1 class='article-title'>{{experience.company}}</h1>
-            <h2>{{experience.position}}</h2>
-            <time class="article-body-date">
-                {{ experience.dateFrom|date('Y') }}
-                –
-                {{ experience.dateTo ? experience.dateTo|date('Y') : 'Present' }}
-            </time>
-            <div class='article-body'>
-                <div class='article-content-short-description'>
-                    <p>{{experience.shortDescription}}</p>
-                </div>
-                <div class='article-content-long-description'>
-                    {{experience.longDescription |raw}}
-                </div>
+        <a href="{{ path('app_home') }}#experience" class="button back">
+            <span aria-hidden="true">←</span> Zpět na zkušenosti
+        </a>
+
+        <header class="article-header">
+            <div class="article-meta">
+                <time>
+                    {{ experience.dateFrom|date('Y') }}
+                    –
+                    {{ experience.dateTo ? experience.dateTo|date('Y') : 'současnost' }}
+                </time>
             </div>
+            <h1 class="article-title">{{ experience.company }}</h1>
+            <p class="article-subtitle">{{ experience.position }}</p>
+            {% if experience.shortDescription %}
+                <p class="article-lead">{{ experience.shortDescription|striptags }}</p>
+            {% endif %}
+        </header>
+
+        <div class="article-body article-content-long-description">
+            {{ experience.longDescription|raw }}
         </div>
     </div>
-</section>
+</article>
 {% endblock %}

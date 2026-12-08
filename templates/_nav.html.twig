@@ -1,14 +1,42 @@
 {% set home = path('app_home') %}
-<div class='nav'>
-    <div class="hamburger" onclick="toggleMenu()">☰</div>
-    <div class='center'>
-        <a href="{{ home }}#about-me">O MNĚ</a>
-        <a href="{{ home }}#skills-section">DOVEDNOSTI</a>
-        <a href="{{ home }}#projects">PROJEKTY</a>
-        <a href="{{ home }}#experience">PRACOVNÍ ZKUŠENOSTI</a>
+<nav class="nav" aria-label="Hlavní navigace">
+    <button type="button" class="hamburger" aria-label="Otevřít menu" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+    </button>
+    <div class="center" id="nav-menu">
+        <a href="{{ home }}#about-me">O mně</a>
+        <a href="{{ home }}#skills-section">Dovednosti</a>
+        <a href="{{ home }}#projects">Projekty</a>
+        <a href="{{ home }}#experience">Zkušenosti</a>
     </div>
-    <div class='right'>
-        <a target="_blank" href='https://github.com/Domino-dev' ><img src="{{asset('images/github.png')}}" alt="gitHub" id="git-hub-img"></a>
-        <a target="_blank" href='https://www.linkedin.com/in/dominik-%C5%A1t%C4%9Bp%C3%A1nek-2529102aa/'><img src="{{asset('images/linkedin.png')}}" alt="liknkedin" id="likedin-img"></a>
+    <div class="right">
+        {# slunce ↔ měsíc: ve světlém režimu slunce, v tmavém měsíc (morph řeší CSS) #}
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Přepnout na tmavý režim" title="Přepnout na tmavý režim">
+            <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <mask id="theme-moon-mask">
+                    <rect x="0" y="0" width="24" height="24" fill="#fff"/>
+                    <circle class="theme-moon-cut" cx="31" cy="1" r="6" fill="#000"/>
+                </mask>
+                <circle class="theme-sun" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-moon-mask)"/>
+                <g class="theme-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="1.5" x2="12" y2="3.5"/>
+                    <line x1="12" y1="20.5" x2="12" y2="22.5"/>
+                    <line x1="1.5" y1="12" x2="3.5" y2="12"/>
+                    <line x1="20.5" y1="12" x2="22.5" y2="12"/>
+                    <line x1="4.6" y1="4.6" x2="6" y2="6"/>
+                    <line x1="18" y1="18" x2="19.4" y2="19.4"/>
+                    <line x1="4.6" y1="19.4" x2="6" y2="18"/>
+                    <line x1="18" y1="6" x2="19.4" y2="4.6"/>
+                </g>
+            </svg>
+        </button>
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/Domino-dev" aria-label="GitHub">
+            <img src="{{ asset('images/github.png') }}" alt="" id="git-hub-img" width="48" height="48">
+        </a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/dominik-%C5%A1t%C4%9Bp%C3%A1nek-2529102aa/" aria-label="LinkedIn">
+            <img src="{{ asset('images/linkedin.png') }}" alt="" id="likedin-img" width="42" height="42">
+        </a>
     </div>
-</div>
+</nav>

@@ -1,8 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Upravit – {{ experience.company }}{% endblock %}
+
 {% block body %}
-<a href='{{ path('app_admin_experience') }}'>Back</a>
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <a href="{{ path('app_admin_experience_show', {slug: experience.slug}) }}" class="page-back"><span aria-hidden="true">←</span> Detail</a>
+        <h1>Upravit zkušenost</h1>
+    </div>
+</header>
+
 {{ include('admin/experience/_form.html.twig') }}
-</div>
 {% endblock %}

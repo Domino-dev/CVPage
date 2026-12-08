@@ -1,35 +1,41 @@
-document.addEventListener('DOMContentLoaded', () => {
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    initializeScrollScale()
-    initializeObservers();
-    initializeAnchors();
-    runAnimationsManually();
+// Při zapnutém Turbo se spustí obě události – init musí být idempotentní.
+document.addEventListener('DOMContentLoaded', initPage);
+document.addEventListener('turbo:load', initPage);
 
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        addAnimation();
-    }
-});
-
-document.addEventListener('turbo:load', () => {
-    initializeObservers();
-    runAnimationsManually();
-    initializeAnchors();
-    addAnimation();
-    initializeScrollScale();
-});
-
-function initializeScrollScale() {
-    window.addEventListener('scroll', function () {
-        let scrollPosition = window.scrollY;
-        let scale = 1 + scrollPosition / 5000;
-        const img = document.querySelector('#photo-splitter img');
-        if (img) img.style.transform = 'scale(' + scale + ')';
+// Globální listenery registrujeme jen jednou (skript v <head> se při Turbo navigaci znovu nespouští).
+let ticking = false;
+window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+        updateScrollEffects();
+        ticking = false;
     });
+}, { passive: true });
+
+function initPage() {
+    initializeObservers();
+    addAnimation();
+    updateScrollEffects();
+}
+
+function updateScrollEffects() {
+    const scrollPosition = window.scrollY;
+
+    document.querySelector('.site-header')?.classList.toggle('scrolled', scrollPosition > 10);
+
+    if (prefersReducedMotion.matches) return;
+    const img = document.querySelector('#photo-splitter img');
+    if (img) img.style.transform = `scale(${1 + scrollPosition / 5000})`;
 }
 
 // about me animation
 function initializeObservers() {
-    const elements = document.querySelectorAll('.scroll-reveal');
+    const elements = document.querySelectorAll('.scroll-reveal:not(.visible)');
+    if (!elements.length) return;
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -37,46 +43,20 @@ function initializeObservers() {
                 observer.unobserve(entry.target); // šetří výkon
             }
         });
-    }, { threshold: 0.5 });
+    }, { threshold: 0.1 });
 
     elements.forEach(el => observer.observe(el));
 }
 
-// about me animation
-function runAnimationsManually() {
-    const elements = document.querySelectorAll('.scroll-reveal');
-    elements.forEach(el => {
-        const rect = el.getBoundingClientRect();
-        const inView = rect.top < window.innerHeight && rect.bottom > 0;
-        if (inView && !el.classList.contains('visible')) {
-            el.classList.add('visible');
-        }
-    });
-}
-
-function initializeAnchors() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const hash = this.getAttribute('href');
-            const target = document.querySelector(hash);
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth' });
-                setTimeout(runAnimationsManually, 500);
-            }
-        });
-    });
-}
-
 function addAnimation() {
-    const scrollers = document.querySelectorAll(".scroller");
-    scrollers.forEach(scroller => {
-        if (scroller.dataset.animated === "true") return;
+    if (prefersReducedMotion.matches) return;
+
+    document.querySelectorAll('.scroller').forEach(scroller => {
+        if (scroller.dataset.animated === 'true') return;
 
         scroller.setAttribute('data-animated', true);
         const scrollerInner = scroller.querySelector('.scroller__inner');
-        const scrollerContent = Array.from(scrollerInner.children);
-        scrollerContent.forEach(item => {
+        Array.from(scrollerInner.children).forEach(item => {
             const duplicatedItem = item.cloneNode(true);
             duplicatedItem.setAttribute('aria-hidden', true);
             scrollerInner.appendChild(duplicatedItem);

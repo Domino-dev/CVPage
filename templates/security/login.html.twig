@@ -1,28 +1,36 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Přihlášení{% endblock %}
 
 {% block body %}
-    <form method="post">
+<div class="login">
+    <form method="post" class="card login-card">
+        <span class="admin-brand-mark login-mark">DŠ</span>
+        <h1>Přihlášení do administrace</h1>
+
         {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            <div class="flash flash-error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}
 
         {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+            <div class="notice">
+                Jste přihlášen jako {{ app.user.userIdentifier }}.
+                <a href="{{ path('app_admin') }}">Pokračovat do administrace →</a>
             </div>
         {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+        <div class="form-row">
+            <label for="username">E-mail</label>
+            <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+        </div>
+        <div class="form-row">
+            <label for="password">Heslo</label>
+            <input type="password" name="_password" id="password" autocomplete="current-password" required>
+        </div>
         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign in
-        </button>
+        <button class="btn btn-primary btn-block" type="submit">Přihlásit se</button>
+        <a href="{{ path('app_home') }}" class="login-back" data-turbo="false">← Zpět na web</a>
     </form>
+</div>
 {% endblock %}

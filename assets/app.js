@@ -7,35 +7,88 @@ import './stimulus_bootstrap.js';
  */
 import './styles/app.css';
 
-function initializeTrix() {
-    const textareas = document.querySelectorAll('textarea.trix-enabled');
-    textareas.forEach(textarea => {
-        const hiddenId = textarea.id;
-        const trix = document.createElement('trix-editor');
-        trix.setAttribute('input', hiddenId);
-        textarea.insertAdjacentElement('afterend', trix);
-    });
+function setMenuOpen(open) {
+    const menu = document.getElementById('nav-menu');
+    const toggle = document.querySelector('[data-nav-toggle]');
+    if (!menu || !toggle) return;
+
+    menu.classList.toggle('active', open);
+    document.body.classList.toggle('no-scroll', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Zavřít menu' : 'Otevřít menu');
 }
 
+// ---------- světlý / tmavý režim ----------
+// Výchozí stav nastavuje inline skript v base.html.twig (ještě před vykreslením).
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function storedTheme() {
+    try {
+        return localStorage.getItem('theme');
+    } catch (e) {
+        return null;
+    }
+}
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0b0c' : '#ffffff');
+    syncThemeToggle();
+}
+
+function syncThemeToggle() {
+    const toggle = document.querySelector('[data-theme-toggle]');
+    if (!toggle) return;
+
+    const label = document.documentElement.dataset.theme === 'dark' ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim';
+    toggle.setAttribute('aria-label', label);
+    toggle.setAttribute('title', label);
+}
+
+function toggleTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+        localStorage.setItem('theme', next);
+    } catch (e) {
+        // bez úložiště se volba jen nezapamatuje
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduceMotion) {
+        document.startViewTransition(() => applyTheme(next));
+    } else {
+        applyTheme(next);
+    }
+}
+
+// když si uživatel nic nevybral, sleduj změnu režimu v systému
+darkQuery.addEventListener('change', (event) => {
+    if (!storedTheme()) applyTheme(event.matches ? 'dark' : 'light');
+});
+
+// Delegované listenery se registrují jednou a přežijí Turbo navigaci.
+document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-theme-toggle]')) {
+        toggleTheme();
+    } else if (event.target.closest('[data-nav-toggle]')) {
+        const menu = document.getElementById('nav-menu');
+        setMenuOpen(!menu?.classList.contains('active'));
+    } else if (event.target.closest('#nav-menu a')) {
+        setMenuOpen(false);
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenuOpen(false);
+});
+
 document.addEventListener('turbo:load', () => {
-    initializeTrix();
+    syncThemeToggle();
 
     setTimeout(() => {
-        const flashes = document.querySelectorAll('[class^="flash-"]');
-        flashes.forEach(flash => flash.style.display = 'none');
-    }, 10000); // 3000 ms = 3 sekundy
-
-    window.toggleMenu = function () {
-        const menu = document.querySelector(".center");
-        menu.classList.toggle("active");
-        document.body.classList.toggle("no-scroll");
-    };
-
-    document.querySelectorAll(".center a").forEach(link => {
-        link.addEventListener("click", () => {
-            const menu = document.querySelector(".center");
-            menu.classList.remove("active");
-            document.body.classList.remove("no-scroll");
-        });
-    });
+        // chybové hlášky nechat, ať je uživatel stihne přečíst
+        document.querySelectorAll('.flash-success').forEach(flash => flash.remove());
+    }, 10000); // 10 sekund
 });
+
+document.addEventListener('turbo:before-cache', () => setMenuOpen(false));

@@ -1,33 +1,42 @@
 <!DOCTYPE html>
-<html>
+{# admin-root: administrace zůstává vždy světlá (dark mode z app.css se jí netýká) #}
+<html lang="cs" class="admin-root">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
-        <link href="{{asset('styles/admin.css')}}" rel="stylesheet">
+        <meta name="color-scheme" content="light">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        {# administrace má vlastní styly – při přechodu z/na web ať Turbo načte stránku celou #}
+        <meta name="turbo-visit-control" content="reload">
+        <title>{% block title %}Administrace{% endblock %} | Admin</title>
+        <link rel="icon" href="{{ asset('images/icon.png') }}">
 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+
+        <script src="{{ asset('admin.js') }}" defer></script>
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    {{ include('admin/_nav.html.twig') }}
-    <body>
-        <main>
-            
-        {% for label, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="flash-{{ label }}">
-                    {{ message }}
-                </div>
+    <body class="admin{% if not app.user %} admin--guest{% endif %}">
+        {% if app.user %}
+            {{ include('admin/_nav.html.twig') }}
+        {% endif %}
+
+        <main class="admin-main">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ label }}" role="status">
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" aria-label="Zavřít" data-flash-close>×</button>
+                    </div>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
-            <div class="main-sizing">
-        {% block body %}
-        
-        {% endblock %}
-            </div>
+
+            {% block body %}{% endblock %}
         </main>
-        {{ include('_footer.html.twig') }}
     </body>
 </html>
-<script src="{{ asset('admin.js') }}"></script>

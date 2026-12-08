@@ -1,7 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Upravit profil{% endblock %}
+
 {% block body %}
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <a href="{{ path('app_admin_profile_show', {id: profile.id}) }}" class="page-back"><span aria-hidden="true">←</span> Profil</a>
+        <h1>Upravit profil</h1>
+    </div>
+</header>
+
 {{ include('admin/profile/_form.html.twig') }}
-</div>
 {% endblock %}

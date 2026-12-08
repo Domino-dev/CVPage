@@ -26,6 +26,9 @@ class Profile
     #[ORM\Column(length: 255)]
     private ?string $position = null;
 
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $email = null;
+
     #[ORM\Column(name:'short_description',length: 255)]
     private ?string $shortDescription = null;
 
@@ -84,6 +87,18 @@ class Profile
     public function setPosition(string $position): static
     {
         $this->position = $position;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $email): static
+    {
+        $this->email = $email;
 
         return $this;
     }

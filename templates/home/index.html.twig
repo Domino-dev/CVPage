@@ -1,134 +1,116 @@
 {% extends 'base.html.twig' %}
-{% block title %}
-Úvod | Dominik Štěpánek
-{% endblock %}
+{% block title %}Úvod | Dominik Štěpánek{% endblock %}
 
 {% block body %}
-<main>
     <div class="sizing-header">
         <div id="header">
             <div id="header-name">
                 <div id="header-name-status">
-                    <span id="header-name-status-indicator"></span>
+                    <span id="header-name-status-indicator" aria-hidden="true"></span>
                     <p id="small-header">Otevřen novým kariérním výzvám</p>
                 </div>
-                <h1>{{profile.firstName}}<br/>{{profile.lastName}}</h1>
+                <h1>{{ profile.firstName }}<br/>{{ profile.lastName }}</h1>
             </div>
             <div id="sub-header">
-                <p>{{profile.location}}</p>
-                <p>{{profile.position}}</p>
+                <p>{{ profile.location }}</p>
+                <p>{{ profile.position }}</p>
             </div>
         </div>
     </div>
     <div id="photo-splitter">
-        <img src="/images/splitter.jpg" alt="photo-splitter">
+        <img src="{{ versioned_asset('images/splitter.jpg') }}" alt="" fetchpriority="high">
     </div>
     <div class="main-sizing">
         <section id="about-me">
             <div id="about-me-section">
                 <h2>O MNĚ</h2>
-                <img src="/images/me.jpg" alt="me" class="scroll-reveal">
-                <h3 id="about-me-sub-header" class="scroll-reveal">{{profile.shortDescription}}</h3>
-                <div id="about-me-text" class="scroll-reveal">{{profile.longDescription|raw}}</div>
+                <img src="{{ versioned_asset('images/me.jpg') }}" alt="{{ profile.firstName }} {{ profile.lastName }}" class="scroll-reveal" loading="lazy" width="500" height="500">
+                <h3 id="about-me-sub-header" class="scroll-reveal">{{ profile.shortDescription }}</h3>
+                <div id="about-me-text" class="scroll-reveal">{{ profile.longDescription|raw }}</div>
             </div>
         </section>
-        <div class="scroller first">
+
+        {% set firstRow = {PHP: 'php.png', SQL: 'sql.png', HTML: 'html.svg', CSS: 'css.png', JavaScript: 'js.png', 'C#': 'c-sharp.png', Java: 'java.png', Lua: 'lua.png'} %}
+        {% set secondRow = {'Node.js': 'node.png', 'ASP.NET': 'aspnet.svg', Symfony: 'symfony.png', Nette: 'nette.png', MonoGame: 'monogame.png'} %}
+        {% for row in [firstRow, secondRow] %}
+        <div class="scroller {{ loop.first ? 'first' : 'second' }}"{% if loop.last %} data-direction="right"{% endif %}>
             <ul class="tag-list scroller__inner">
-            <li><img src="/images/programming/php.png" alt="php"></li>
-            <li><img src="/images/programming/sql.png" alt="SQL"></li>
-            <li><img src="/images/programming/html.svg" alt="HTML"></li>
-            <li><img src="/images/programming/css.png" alt="CSS"></li>
-            <li><img src="/images/programming/js.png" alt="CSS"></li>
-            <li><img src="/images/programming/c-sharp.png" alt="C#"></li>
-            <li><img src="/images/programming/java.png" alt="Java"></li>
-            <li><img src="/images/programming/lua.png" alt="Lua"></li>
-            <li><img src="/images/programming/sql.png" alt="SQL"></li>
+                {# druhá řada je krátká, proto ji opakujeme, aby marquee vyplnil i široké monitory #}
+                {% for i in 1..(loop.last ? 2 : 1) %}
+                    {% for name, file in row %}
+                        <li{% if i > 1 %} aria-hidden="true"{% endif %}><img src="/images/programming/{{ file }}"{% if file in ['node.png', 'monogame.png'] %} class="logo-color"{% endif %} alt="{{ name }}" title="{{ name }}" loading="lazy" width="90" height="90"></li>
+                    {% endfor %}
+                {% endfor %}
             </ul>
         </div>
-        <div class="scroller second" data-direction="right">
-            <ul class="tag-list scroller__inner">
-                <li><img src="/images/programming/node.png" alt="Node"></li>
-                <li><img src="/images/programming/aspnet.svg" alt="APS.NET"></li>
-                <li><img src="/images/programming/symfony.png" alt="Nette"></li>
-                <li><img src="/images/programming/nette.png" alt="Nette"></li>
-                <li><img src="/images/programming/monogame.png" alt="Monogame"></li>
-                <li><img src="/images/programming/aspnet.svg" alt="APS.NET"></li>
-                <li><img src="/images/programming/symfony.png" alt="Nette"></li>
-                <li><img src="/images/programming/nette.png" alt="Nette"></li>
-            </ul>
-        </div>
+        {% endfor %}
+
         <section id="skills-section">
             <h2>DOVEDNOSTI</h2>
             <div id="skills">
                 {% for skillCategory in skillCategories %}
-                <div class="skills">
+                <ul class="skills">
                     {% for skill in skillCategory.skills %}
-                    <div class="skill">
-                        <span>{{skill.name}}</span>
-                    </div>
+                    <li class="skill">{{ skill.name }}</li>
                     {% endfor %}
-                </div>
+                </ul>
                 {% endfor %}
+            </div>
         </section>
+
+
         <section id="projects">
             <h2>PROJEKTY</h2>
             <div id="projects-specific">
             {% for project in projects %}
-                <a href='{{path('app_project_show',{'slug':project.slug})}}' class="project">
+                {% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
+                <article class="project">
+                    <a href="{{ path('app_project_show', {'slug': project.slug}) }}" class="project-link" aria-label="{{ project.name }} – detail projektu"></a>
                     <div class="project-img">
-                        <img src="{{asset('images/projects/' ~ project.sImage)}}"/>
-                        <div class="project-type-tag {{project.type.value}}">
-                            <p>{{ project.type.value }}</p>
-                        </div>
+                        <img src="{{ asset('images/projects/' ~ project.sImage) }}" alt="{{ project.name }}" loading="lazy" decoding="async">
+                        <span class="project-type-tag {{ project.type.value }}">{{ project.type.label }}</span>
                     </div>
                     <div class="project-detail">
-                        <div class="project-detail-left">
-                            <h4>{{project.name}}</h4>
-
-                            {% set skills = project.skills|split(';') %}
-                            {% if skills is not empty %}
-                            <div class="tags">
-                                {% for skill in skills %}
-                                    <p class='tag'>{{skill}}</p>
-                                {% endfor %}
-                            </div>
-                            {% endif %}
+                        <div class="project-meta">
+                            <time datetime="{{ project.date|date('Y-m-d') }}">{{ project.date|date('Y') }}</time>
                         </div>
-                        <div class="project-detail-right">
-                            <p>{{project.date|date('Y')}}</p>
-                        </div>
+                        <h3 class="project-title">{{ project.name }}</h3>
+                        {% if project.shortDescription %}
+                            <p class="project-description">{{ project.shortDescription }}</p>
+                        {% endif %}
+                        {% if skills is not empty %}
+                        <ul class="tags">
+                            {% for skill in skills %}
+                                <li class="tag">{{ skill }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        <span class="project-cta">Zobrazit projekt <span aria-hidden="true">→</span></span>
                     </div>
-                </a>
+                </article>
             {% endfor %}
             </div>
         </section>
+
         <section id="experience">
             <h2>VZDĚLÁNÍ A PRACOVNÍ ZKUŠENOSTI</h2>
             <div id="experience-items">
             {% for specificExperience in experience %}
-                {% if specificExperience.longDescription is not empty %}
-                    <a href="{{ path('app_experience_show',{'slug':specificExperience.slug}) }}" class="experience-item">
-                        <p class='date'>{{specificExperience.dateFrom|date('Y')}}-{{specificExperience.dateTo|date('Y')}}</p>
-                        <h3>{{specificExperience.company}}</h3>
-                        <h4>{{specificExperience.position}}</h4>
-                        <p>{{specificExperience.shortDescription|raw}}</p>
-
-                        <span class="external-icon">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                {# prázdný Quill editor ukládá "<p><br></p>", proto se kontroluje text bez tagů #}
+                {% set tag = specificExperience.longDescription|striptags|trim is not empty ? 'a' : 'div' %}
+                <{{ tag }} class="experience-item"{% if tag == 'a' %} href="{{ path('app_experience_show', {'slug': specificExperience.slug}) }}"{% endif %}>
+                    <p class="date">{{ specificExperience.dateFrom|date('Y') }} – {{ specificExperience.dateTo ? specificExperience.dateTo|date('Y') : 'současnost' }}</p>
+                    <h3>{{ specificExperience.company }}</h3>
+                    <h4>{{ specificExperience.position }}</h4>
+                    <p>{{ specificExperience.shortDescription|raw }}</p>
+                    {% if tag == 'a' %}
+                        <span class="external-icon" aria-hidden="true">
+                            <i class="fa-solid fa-arrow-right"></i>
                         </span>
-                    </a>
-                {% else %}
-                    <div class="experience-item">
-                        <p class='date'>{{specificExperience.dateFrom|date('Y')}}-{{specificExperience.dateTo|date('Y')}}</p>
-                        <h3>{{specificExperience.company}}</h3>
-                        <h4>{{specificExperience.position}}</h4>
-                        <p>{{specificExperience.shortDescription|raw}}</p>
-                    </div>
-                {% endif %}
+                    {% endif %}
+                </{{ tag }}>
             {% endfor %}
             </div>
         </section>
-        </div>
-    </section>
-</main>
+    </div>
 {% endblock %}

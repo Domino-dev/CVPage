@@ -72,7 +72,7 @@ class Experience
         return $this->longDescription;
     }
 
-    public function setLongDescription(string $longDescription): static
+    public function setLongDescription(?string $longDescription): static
     {
         $this->longDescription = $longDescription;
 

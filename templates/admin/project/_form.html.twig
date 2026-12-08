@@ -1,12 +1,38 @@
-{{ form_start(form, { attr: { class: 'my-form' } }) }}
-    {{ form_row(form.name) }}
-    {{ form_row(form.type) }}
-    {{ form_row(form.date) }}
-    {{ form_row(form.shortDescription) }}
-    {{ form_row(form.longDescription) }}
-    {{ form_row(form.skills) }}
-    {{ form_row(form.sImage) }}
-    {{ form_row(form.mImage) }}
+{% form_theme form 'admin/_form_theme.html.twig' %}
+{{ form_start(form, {attr: {class: 'admin-form', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <div class="form-layout">
+        <section class="card">
+            <h2 class="card-title">Základní údaje</h2>
+            {{ form_row(form.name) }}
+            <div class="form-cols">
+                {{ form_row(form.type) }}
+                {{ form_row(form.date) }}
+            </div>
+            {{ form_row(form.skills) }}
+            {{ form_row(form.shortDescription) }}
+            {{ form_row(form.longDescription) }}
+        </section>
 
-    {{ form_row(form.save, { label: submit_label|default('Save') }) }}
+        <section class="card">
+            <h2 class="card-title">Obrázky</h2>
+            {% if currentSImage is defined and currentSImage %}
+                <figure class="image-preview">
+                    <img src="{{ asset('images/projects/' ~ currentSImage) }}" alt="Aktuální náhled">
+                    <figcaption>Aktuální náhled</figcaption>
+                </figure>
+            {% endif %}
+            {{ form_row(form.sImage, {help: currentSImage is defined ? 'Nahrajte jen pokud chcete obrázek změnit.'}) }}
+
+            {% if currentMImage is defined and currentMImage %}
+                <figure class="image-preview">
+                    <img src="{{ asset('images/projects/' ~ currentMImage) }}" alt="Aktuální hlavní obrázek">
+                    <figcaption>Aktuální hlavní obrázek</figcaption>
+                </figure>
+            {% endif %}
+            {{ form_row(form.mImage, {help: currentMImage is defined ? 'Nahrajte jen pokud chcete obrázek změnit.'}) }}
+        </section>
+    </div>
+
+    {{ form_row(form.save) }}
 {{ form_end(form) }}

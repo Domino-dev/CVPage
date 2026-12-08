@@ -1,8 +1,41 @@
-<div class='nav'>
-    <div id='center'>
-        <a href="{{ path('app_admin_experience')}}">Experience</a>
-        <a href="{{ path('app_admin_project')}}">Projects</a>
-        <a href="{{ path('app_admin_profile')}}">Profile</a>
-        <a href="{{ path('app_admin_skill_category')}}">Skill categories</a>
+{% set route = app.request.attributes.get('_route') ?? '' %}
+{% set items = [
+    {route: 'app_admin', match: 'app_admin', label: 'Přehled', icon: 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10'},
+    {route: 'app_admin_profile', match: 'app_admin_profile', label: 'Profil', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0'},
+    {route: 'app_admin_project', match: 'app_admin_project', label: 'Projekty', icon: 'M3 7h18v13H3zM8 7V4h8v3'},
+    {route: 'app_admin_experience', match: 'app_admin_experience', label: 'Zkušenosti', icon: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16'},
+    {route: 'app_admin_skill_category', match: 'app_admin_skill_category', label: 'Dovednosti', icon: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'},
+] %}
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-head">
+        <a href="{{ path('app_admin') }}" class="admin-brand">
+            <span class="admin-brand-mark">DŠ</span>
+            <span>Administrace</span>
+        </a>
+        <button type="button" class="admin-menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-menu" data-admin-menu-toggle>
+            <span></span><span></span><span></span>
+        </button>
     </div>
-</div>
+
+    <nav class="admin-menu" id="admin-menu" aria-label="Administrace">
+        {% for item in items %}
+            {% set active = item.match == 'app_admin' ? route == 'app_admin' : route starts with item.match %}
+            <a href="{{ path(item.route) }}" class="admin-menu-link{{ active ? ' is-active' }}"{% if active %} aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"/></svg>
+                {{ item.label }}
+            </a>
+        {% endfor %}
+
+        <div class="admin-menu-bottom">
+            <a href="{{ path('app_home') }}" class="admin-menu-link" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
+                Zobrazit web
+            </a>
+            <a href="{{ path('app_logout') }}" class="admin-menu-link" data-turbo="false">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+                Odhlásit se
+            </a>
+            <p class="admin-user">{{ app.user.userIdentifier }}</p>
+        </div>
+    </nav>
+</aside>

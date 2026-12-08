@@ -1,13 +1,38 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_macros.html.twig' as ui %}
+
+{% block title %}Projekty{% endblock %}
+
 {% block body %}
-    <a href='{{path('app_admin_project_new')}}'>Create new project</a>
-    <div id='projects-items'>
-    {% for project in projects %}
-        <div class='project-item'>
-        {{project.name}}
-        {{project.shortDescription}}
-        <a href='{{ path('app_admin_project_show',{slug: project.slug}) }}'>Detail</a>
-        </div>
-    {% endfor %}
+<header class="page-head">
+    <div>
+        <h1>Projekty</h1>
+        <p class="page-subtitle">{{ projects|length }} {{ projects|length == 1 ? 'projekt' : (projects|length in 2..4 ? 'projekty' : 'projektů') }}</p>
     </div>
+    <a href="{{ path('app_admin_project_new') }}" class="btn btn-primary">+ Nový projekt</a>
+</header>
+
+{% if projects is empty %}
+    {{ ui.empty_state('Zatím tu nejsou žádné projekty.', path('app_admin_project_new'), 'Přidat první projekt') }}
+{% else %}
+    <div class="card-grid">
+        {% for project in projects %}
+            <article class="card project-card">
+                <a href="{{ path('app_admin_project_show', {slug: project.slug}) }}" class="project-card-img">
+                    <img src="{{ asset('images/projects/' ~ project.sImage) }}" alt="" loading="lazy">
+                    <span class="badge badge-{{ project.type.value }}">{{ project.type.label }}</span>
+                </a>
+                <div class="project-card-body">
+                    <small class="muted">{{ project.date|date('Y') }}</small>
+                    <h2><a href="{{ path('app_admin_project_show', {slug: project.slug}) }}">{{ project.name }}</a></h2>
+                    <p class="muted clamp-2">{{ project.shortDescription }}</p>
+                </div>
+                <div class="card-actions">
+                    <a href="{{ path('app_admin_project_edit', {slug: project.slug}) }}" class="btn btn-secondary btn-sm">Upravit</a>
+                    <a href="{{ path('app_project_show', {slug: project.slug}) }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Na webu ↗</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
 {% endblock %}

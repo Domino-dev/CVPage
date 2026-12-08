@@ -1,30 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="cs">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="author" content="Dominik Štěpánek">
-        <title>{% block title %}Main page{% endblock %}</title>
+        <meta name="description" content="{% block meta_description %}Dominik Štěpánek – webový vývojář. Portfolio projektů, dovedností a pracovních zkušeností.{% endblock %}">
+        <meta name="theme-color" content="#ffffff">
+        {# nastaví režim ještě před vykreslením → žádné probliknutí; volbu z tlačítka má přednost před systémem #}
+        <script>
+            (() => {
+                let theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) {}
+                if (theme !== 'light' && theme !== 'dark') {
+                    theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.dataset.theme = theme;
+                document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0b0b0c' : '#ffffff';
+            })();
+        </script>
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ block('title')|trim }}">
+        <meta property="og:description" content="{{ block('meta_description')|trim }}">
+        <meta property="og:url" content="{{ app.request.uri }}">
+        <link rel="canonical" href="{{ app.request.uri }}">
+        <title>{% block title %}Dominik Štěpánek{% endblock %}</title>
         <link rel="icon" href="{{ asset('images/icon.png') }}">
-        <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
-        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="stylesheet" href="{{ asset('styles/home.css') }}">
-        <script src="{{ asset('home.js') }}"></script>
-        {% block stylesheets %}
+        {% block stylesheets %}{% endblock %}
+
+        <script src="{{ asset('home.js') }}" defer></script>
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    
+
     <body>
-        <header>
-        {{ include('_nav.html.twig') }}
+        <a href="#main-content" class="skip-link">Přeskočit na obsah</a>
+        <header class="site-header">
+            {{ include('_nav.html.twig') }}
         </header>
-        {% block body %}
-        {% endblock %}
-        
+
+        <main id="main-content">
+            {% block body %}{% endblock %}
+        </main>
+
         {{ include('_footer.html.twig') }}
     </body>
 </html>
-{% block javascripts %}
-    {% block importmap %}{{ importmap('app') }}{% endblock %}
-{% endblock %}

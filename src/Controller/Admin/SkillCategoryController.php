@@ -21,15 +21,15 @@ final class SkillCategoryController extends AbstractController
     public function index(SkillCategoryRepository $skillCategoryRepository): Response
     {
         return $this->render('admin/skillCategory/index.html.twig', [
-            'skillCategories' => $skillCategoryRepository->findAll()
+            'skillCategories' => $skillCategoryRepository->findBy([], ['position' => 'ASC'])
         ]);
     }
 
     #[Route('/admin/skill-category/new', name:'app_admin_skill_category_new')]
-    public function new(Request $request, EntityManagerInterface $emi): Response{
+    public function new(Request $request, EntityManagerInterface $emi, SkillCategoryRepository $skillCategoryRepository): Response{
 
         $skillCategory = new SkillCategory();
-
+        $skillCategory->setPosition($skillCategoryRepository->count([]) + 1);
         $skillCategory->addSkill(new Skill());
 
         $form = $this->createForm(SkillCategoryFormType::class,$skillCategory);
@@ -43,7 +43,7 @@ final class SkillCategoryController extends AbstractController
             $emi->persist($skillCategory);
             $emi->flush();
 
-            $this->addFlash('success', 'SkillCategory has been successfully created!');
+            $this->addFlash('success', 'Kategorie dovedností byla vytvořena.');
 
             return $this->redirectToRoute('app_admin_skill_category');
         }
@@ -54,7 +54,7 @@ final class SkillCategoryController extends AbstractController
     }
 
     #[Route('/admin/skill-category/edit/{id<\d+>}', name: 'app_admin_skill_category_edit')]
-    public function edit(SkillCategory $skillCategory, Request $request, EntityManagerInterface $emi){
+    public function edit(SkillCategory $skillCategory, Request $request, EntityManagerInterface $emi): Response{
         $form = $this->createForm(SkillCategoryFormType::class,$skillCategory);
 
         $form->handleRequest($request);
@@ -63,33 +63,28 @@ final class SkillCategoryController extends AbstractController
 
             $emi->flush();
 
-            $this->addFlash('success', 'The skill category has been successfully updated!');
+            $this->addFlash('success', 'Kategorie dovedností byla uložena.');
 
             return $this->redirectToRoute('app_admin_skill_category');
         }
 
-        return $this->render('/admin/skillCategory/edit.html.twig',[
+        return $this->render('admin/skillCategory/edit.html.twig',[
             'form' => $form,
+            'skillCategory' => $skillCategory,
         ]);
     }
 
     #[Route('/admin/skill-category/delete/{id<\d+>}',name: 'app_admin_skill_category_delete', methods: ['POST'])]
-    public function deleteProject(Request $request,SkillCategory $skillCategory, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(Request $request,SkillCategory $skillCategory, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
 
         if ($this->isCsrfTokenValid('delete' . $skillCategory->getId(),$submittedToken)){
             $emi->remove($skillCategory);
             $emi->flush();
 
-            $this->addFlash(
-               'success',
-               'Project has been delete!'
-            );
+            $this->addFlash('success', 'Kategorie dovedností byla smazána.');
         } else {
-            $this->addFlash(
-                'error',
-                'Something went wrong!'
-            );
+            $this->addFlash('error', 'Neplatný bezpečnostní token, zkuste to prosím znovu.');
         }
 
         return $this->redirectToRoute('app_admin_skill_category');

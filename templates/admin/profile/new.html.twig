@@ -1,7 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Nový profil{% endblock %}
+
 {% block body %}
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <h1>Vyplnit profil</h1>
+        <p class="page-subtitle">Tyto údaje se zobrazí na úvodní stránce webu.</p>
+    </div>
+</header>
+
 {{ include('admin/profile/_form.html.twig') }}
-</div>
 {% endblock %}

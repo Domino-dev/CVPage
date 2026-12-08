@@ -1,8 +1,14 @@
 {% extends 'admin/base.html.twig' %}
 
+{% block title %}Nová kategorie dovedností{% endblock %}
+
 {% block body %}
-<a href='{{ path('app_admin_skill_category') }}'>Back</a>
-<div class="sizing">
+<header class="page-head">
+    <div>
+        <a href="{{ path('app_admin_skill_category') }}" class="page-back"><span aria-hidden="true">←</span> Dovednosti</a>
+        <h1>Nová kategorie</h1>
+    </div>
+</header>
+
 {{ include('admin/skillCategory/_form.html.twig') }}
-</div>
 {% endblock %}
