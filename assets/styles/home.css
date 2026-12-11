@@ -66,7 +66,7 @@
     letter-spacing: -.035em;
     line-height: 1.02;
     padding: 0;
-    margin: 1.5rem 0 0;
+    margin: 0; /* při zobrazeném stavu #header-name-status vrátit na 1.5rem 0 0 */
 }
 
 #small-header {
