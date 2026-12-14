@@ -1,0 +1,14 @@
+{# Shared content of the error pages. Params: code, title, text, showProjects (bool) #}
+<section class="error-page" aria-labelledby="error-title">
+    <p class="error-code" aria-hidden="true">{{ code }}</p>
+    <h1 id="error-title" class="error-title">{{ title }}</h1>
+    <p class="error-text">{{ text }}</p>
+    <div class="error-actions">
+        <a href="{{ path('app_home') }}" class="button primary">
+            <span aria-hidden="true">←</span> Na hlavní stránku
+        </a>
+        {% if showProjects|default(false) %}
+            <a href="{{ path('app_home') }}#projects" class="button secondary">Projekty</a>
+        {% endif %}
+    </div>
+</section>

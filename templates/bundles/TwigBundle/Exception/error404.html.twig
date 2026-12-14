@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Stránka nenalezena | Dominik Štěpánek{% endblock %}
+{% block meta_description %}Tahle stránka neexistuje.{% endblock %}
+
+{% block body %}
+    {{ include('bundles/TwigBundle/Exception/_error_content.html.twig', {
+        code: 404,
+        title: 'Tahle stránka neexistuje',
+        text: 'Odkaz je možná starý nebo v něm je překlep. Projekt mohl být také skrytý nebo smazaný.',
+        showProjects: true,
+    }) }}
+{% endblock %}

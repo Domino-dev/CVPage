@@ -1,0 +1,20 @@
+{#
+    Generic error page (500, 403, …). It must work even when the database is down,
+    so it skips the footer, which reads the profile from the database.
+#}
+{% extends 'base.html.twig' %}
+{% block title %}Chyba | Dominik Štěpánek{% endblock %}
+{% block meta_description %}Na webu nastala chyba.{% endblock %}
+
+{% block body %}
+    {% set isServerError = status_code >= 500 %}
+    {{ include('bundles/TwigBundle/Exception/_error_content.html.twig', {
+        code: status_code,
+        title: isServerError ? 'Něco se pokazilo' : 'Sem se nedostanete',
+        text: isServerError
+            ? 'Na webu nastala chyba. Zkuste to prosím za chvíli znovu.'
+            : 'K této stránce nemáte přístup.',
+    }) }}
+{% endblock %}
+
+{% block footer %}{% endblock %}

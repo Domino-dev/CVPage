@@ -49,6 +49,7 @@
             {% block body %}{% endblock %}
         </main>
 
-        {{ include('_footer.html.twig') }}
+        {# overridable: the generic error page must not touch the database (the footer reads the profile) #}
+        {% block footer %}{{ include('_footer.html.twig') }}{% endblock %}
     </body>
 </html>

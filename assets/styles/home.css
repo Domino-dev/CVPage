@@ -1020,3 +1020,43 @@ a.experience-item:hover {
         height: 50px;
     }
 }
+
+/* ========================= */
+/*        ERROR PAGES        */
+/* ========================= */
+
+.error-page {
+    width: min(100% - 2rem, 640px);
+    margin: 0 auto;
+    padding: clamp(5rem, 14vh, 9rem) 0 clamp(4rem, 10vh, 7rem);
+    text-align: center;
+}
+
+.error-code {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--color-surface-hover);
+}
+
+.error-title {
+    margin: 1rem 0 .75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+
+.error-text {
+    margin: 0 auto;
+    max-width: 46ch;
+    color: var(--color-muted);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin-top: 2rem;
+}
