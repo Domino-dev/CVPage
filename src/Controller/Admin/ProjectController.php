@@ -58,6 +58,7 @@ final class ProjectController extends AbstractController
             $sImage = $form->get('sImage')->getData();
 
             $projectService->createImages($project,$mImage,$sImage,$imagesUploadDir);
+            $projectService->addGalleryImages($project, $form->get('gallery')->getData() ?? [], $imagesUploadDir);
 
             $project->setCreated(new DateTime());
 
@@ -115,6 +116,11 @@ final class ProjectController extends AbstractController
 
             $projectService->createImages($project, $mImage, $sImage, $imagesUploadDir);
 
+            foreach ($form->get('removeImages')->getData() ?? [] as $image) {
+                $projectService->removeGalleryImage($project, $image, $imagesUploadDir);
+            }
+            $projectService->addGalleryImages($project, $form->get('gallery')->getData() ?? [], $imagesUploadDir);
+
             $emi->flush();
 
             $this->addFlash('success', 'Projekt byl uložen.');
@@ -141,6 +147,7 @@ final class ProjectController extends AbstractController
                 (string) $project->getSImage(),
                 $this->getParameter('projects_uploads_directory'),
             );
+            $projectService->deleteGalleryFiles($project, $this->getParameter('projects_uploads_directory'));
 
             $emi->remove($project);
             $emi->flush();

@@ -1,0 +1,29 @@
+{# Project card – homepage and "Další projekty" on the detail page. Params: project, heading (default h3) #}
+{% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
+{% set heading = heading|default('h3') %}
+{% set size = image_size('images/projects/' ~ project.sImage) %}
+<article class="project">
+    <a href="{{ path('app_project_show', {'slug': project.slug}) }}" class="project-link" aria-label="{{ project.name }} – detail projektu"></a>
+    <div class="project-img">
+        <img src="{{ asset('images/projects/' ~ project.sImage) }}" alt="{{ project.name }}" loading="lazy" decoding="async"
+            {%- if size %} width="{{ size.width }}" height="{{ size.height }}"{% endif %}>
+        <span class="project-type-tag {{ project.type.value }}">{{ project.type.label }}</span>
+    </div>
+    <div class="project-detail">
+        <div class="project-meta">
+            <time datetime="{{ project.date|date('Y-m-d') }}">{{ project.date|date('Y') }}</time>
+        </div>
+        <{{ heading }} class="project-title">{{ project.name }}</{{ heading }}>
+        {% if project.shortDescription %}
+            <p class="project-description">{{ project.shortDescription }}</p>
+        {% endif %}
+        {% if skills is not empty %}
+        <ul class="tags">
+            {% for skill in skills %}
+                <li class="tag">{{ skill }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        <span class="project-cta">Zobrazit projekt <span aria-hidden="true">→</span></span>
+    </div>
+</article>

@@ -23,7 +23,10 @@
                     <span class="badge badge-{{ project.type.value }}">{{ project.type.label }}</span>
                 </a>
                 <div class="project-card-body">
-                    <small class="muted">{{ project.date|date('Y') }}</small>
+                    <small class="muted">
+                        {{ project.date|date('Y') }}
+                        {% if not project.enabled %}<span class="badge badge-hidden">Skrytý</span>{% endif %}
+                    </small>
                     <h2><a href="{{ path('app_admin_project_show', {slug: project.slug}) }}">{{ project.name }}</a></h2>
                     <p class="muted clamp-2">{{ project.shortDescription }}</p>
                 </div>

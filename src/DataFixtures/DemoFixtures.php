@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\Entity\Experience;
 use App\Entity\Profile;
 use App\Entity\Project;
+use App\Entity\ProjectImage;
 use App\Entity\Skill;
 use App\Entity\SkillCategory;
 use App\Enum\ProjectType;
@@ -36,6 +37,9 @@ class DemoFixtures extends Fixture
         ['Freelance', 'Webový vývojář'],
         ['DataSoft a.s.', 'Stážista – backend'],
     ];
+
+    private const ROLES = ['Backend vývojář', 'Full-stack vývojář', 'Celý projekt sám', 'Vedoucí týmu'];
+    private const DURATIONS = ['2 týdny', '1 měsíc', '3 měsíce', 'půl roku', '1 rok'];
 
     private const SENTENCES = [
         'Aplikace je postavená na frameworku Symfony a využívá Doctrine ORM.',
@@ -80,6 +84,7 @@ class DemoFixtures extends Fixture
         $images = array_map('basename', glob(__DIR__.'/../../public/images/projects/*.jpg') ?: []);
         $sImages = array_values(array_filter($images, fn (string $f) => str_starts_with($f, 's_'))) ?: ['placeholder.jpg'];
         $mImages = array_values(array_filter($images, fn (string $f) => str_starts_with($f, 'm_'))) ?: ['placeholder.jpg'];
+        $galleryImages = array_values(array_filter($images, fn (string $f) => str_starts_with($f, 'g_')));
         $allSkills = array_merge(...array_values(self::SKILL_CATEGORIES));
 
         foreach ($this->pick(self::PROJECT_NAMES, 6) as $i => $name) {
@@ -92,8 +97,20 @@ class DemoFixtures extends Fixture
                 ->setSkills(implode(';', $this->pick($allSkills, random_int(2, 5))))
                 ->setSImage($sImages[array_rand($sImages)])
                 ->setMImage($mImages[array_rand($mImages)])
+                ->setIsEnabled(true)
                 ->setDate(new \DateTime(sprintf('-%d months', random_int(1, 60))))
+                ->setRole(self::ROLES[array_rand(self::ROLES)])
+                ->setDuration(self::DURATIONS[array_rand(self::DURATIONS)])
                 ->setCreated($now);
+            // some projects without links and gallery, so that state is visible too
+            if (0 === $i % 2) {
+                $project
+                    ->setUrl('https://example.com/'.$project->getSlug())
+                    ->setRepositoryUrl('https://github.com/example/'.$project->getSlug());
+                foreach ($this->pick($galleryImages, min(5, count($galleryImages))) as $position => $file) {
+                    $project->addImage((new ProjectImage())->setFilename($file)->setPosition($position));
+                }
+            }
             $manager->persist($project);
         }
 

@@ -7,8 +7,11 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Přidá k obrázku z public/ verzi podle data změny souboru: {{ versioned_asset('images/me.jpg') }}
- * Po nahrání nové fotky se změní URL, takže prohlížeč ani CDN nevrátí starou verzi z cache.
+ * Appends a version based on the file's modification time to an image from public/: {{ versioned_asset('images/me.jpg') }}
+ * Uploading a new photo changes the URL, so neither the browser nor a CDN serves the old cached version.
+ *
+ * image_size('images/x.jpg') returns {width, height} (or null) so <img> can get its dimensions
+ * and the page doesn't jump while images load.
  */
 class AssetVersionExtension extends AbstractExtension
 {
@@ -22,6 +25,7 @@ class AssetVersionExtension extends AbstractExtension
     {
         return [
             new TwigFunction('versioned_asset', $this->versionedAsset(...)),
+            new TwigFunction('image_size', $this->imageSize(...)),
         ];
     }
 
@@ -31,5 +35,15 @@ class AssetVersionExtension extends AbstractExtension
         $mtime = @filemtime($this->publicDir.'/'.$path);
 
         return '/'.$path.($mtime ? '?v='.$mtime : '');
+    }
+
+    /**
+     * @return array{width: int, height: int}|null
+     */
+    public function imageSize(string $path): ?array
+    {
+        $size = @getimagesize($this->publicDir.'/'.ltrim($path, '/'));
+
+        return $size ? ['width' => $size[0], 'height' => $size[1]] : null;
     }
 }

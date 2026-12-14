@@ -65,31 +65,9 @@
             <h2>PROJEKTY</h2>
             <div id="projects-specific">
             {% for project in projects %}
-                {% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
-                <article class="project">
-                    <a href="{{ path('app_project_show', {'slug': project.slug}) }}" class="project-link" aria-label="{{ project.name }} – detail projektu"></a>
-                    <div class="project-img">
-                        <img src="{{ asset('images/projects/' ~ project.sImage) }}" alt="{{ project.name }}" loading="lazy" decoding="async">
-                        <span class="project-type-tag {{ project.type.value }}">{{ project.type.label }}</span>
-                    </div>
-                    <div class="project-detail">
-                        <div class="project-meta">
-                            <time datetime="{{ project.date|date('Y-m-d') }}">{{ project.date|date('Y') }}</time>
-                        </div>
-                        <h3 class="project-title">{{ project.name }}</h3>
-                        {% if project.shortDescription %}
-                            <p class="project-description">{{ project.shortDescription }}</p>
-                        {% endif %}
-                        {% if skills is not empty %}
-                        <ul class="tags">
-                            {% for skill in skills %}
-                                <li class="tag">{{ skill }}</li>
-                            {% endfor %}
-                        </ul>
-                        {% endif %}
-                        <span class="project-cta">Zobrazit projekt <span aria-hidden="true">→</span></span>
-                    </div>
-                </article>
+                {% if project.isEnabled %}
+                {{ include('project/_card.html.twig', {project: project}) }}
+                {% endif %}
             {% endfor %}
             </div>
         </section>

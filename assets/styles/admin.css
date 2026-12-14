@@ -554,6 +554,8 @@ body.admin.admin--guest {
 .badge-work { background: #E7F5FF; color: #1C3FAA; }
 .badge-personal { background: #E6FCF5; color: #087F5B; }
 .badge-school { background: #FFF4E6; color: #C2410C; }
+.badge-visible { background: var(--a-success-bg); color: var(--a-success); }
+.badge-hidden { background: var(--a-danger-bg); color: var(--a-danger); }
 
 .chips {
     display: flex;
@@ -677,6 +679,70 @@ body.admin.admin--guest {
     margin-top: .35rem;
     color: var(--a-muted);
     font-size: .8rem;
+}
+
+/* galerie projektu */
+.gallery-manage {
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+}
+
+.gallery-manage legend {
+    margin-bottom: .6rem;
+    padding: 0;
+    font-weight: 700;
+    font-size: .875rem;
+}
+
+.gallery-manage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: .6rem;
+}
+
+.gallery-manage-item {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    cursor: pointer;
+}
+
+.gallery-manage-item img,
+.gallery-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--a-radius-sm);
+    border: 1px solid var(--a-border);
+    transition: opacity .15s ease, outline-color .15s ease;
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+}
+
+.gallery-manage-remove {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--a-muted);
+}
+
+.gallery-manage-remove input {
+    margin: 0;
+    accent-color: var(--a-danger);
+}
+
+/* marked for removal */
+.gallery-manage-item:has(input:checked) img {
+    opacity: .45;
+    outline-color: var(--a-danger);
+}
+
+.gallery-manage-item:has(input:checked) .gallery-manage-remove {
+    color: var(--a-danger);
 }
 
 .data-list {
@@ -823,6 +889,26 @@ body.admin.admin--guest {
     outline: none;
     border-color: var(--a-primary);
     box-shadow: 0 0 0 3px rgba(24, 24, 27, .08);
+}
+
+.admin .form-check {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.admin .form-check input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--a-primary);
+    cursor: pointer;
+}
+
+.admin .form-check label {
+    font-weight: 700;
+    font-size: .875rem;
+    cursor: pointer;
 }
 
 .admin input[type="file"] {

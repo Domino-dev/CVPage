@@ -10,8 +10,19 @@
                 {{ form_row(form.date) }}
             </div>
             {{ form_row(form.skills) }}
+            <div class="form-cols">
+                {{ form_row(form.role) }}
+                {{ form_row(form.duration) }}
+            </div>
             {{ form_row(form.shortDescription) }}
             {{ form_row(form.longDescription) }}
+            {{ form_row(form.isEnabled) }}
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Odkazy</h2>
+            {{ form_row(form.url) }}
+            {{ form_row(form.repositoryUrl) }}
         </section>
 
         <section class="card">
@@ -31,6 +42,28 @@
                 </figure>
             {% endif %}
             {{ form_row(form.mImage, {help: currentMImage is defined ? 'Nahrajte jen pokud chcete obrázek změnit.'}) }}
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Galerie</h2>
+            {% if form.removeImages|length %}
+                <fieldset class="gallery-manage">
+                    <legend>Současné obrázky <small class="muted">– zaškrtněte ty, které chcete odebrat</small></legend>
+                    <div class="gallery-manage-grid">
+                        {% for choice in form.removeImages %}
+                            <label class="gallery-manage-item" for="{{ choice.vars.id }}">
+                                <img src="{{ asset('images/projects/' ~ choice.vars.label) }}" alt="" loading="lazy">
+                                <span class="gallery-manage-remove">
+                                    {{ form_widget(choice) }} Odebrat
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% else %}
+                {% do form.removeImages.setRendered %}
+            {% endif %}
+            {{ form_row(form.gallery) }}
         </section>
     </div>
 

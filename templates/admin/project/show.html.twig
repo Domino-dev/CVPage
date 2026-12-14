@@ -10,6 +10,11 @@
         <h1>{{ project.name }}</h1>
         <p class="page-subtitle">
             <span class="badge badge-{{ project.type.value }}">{{ project.type.label }}</span>
+            {% if project.enabled %}
+                <span class="badge badge-visible">Na webu</span>
+            {% else %}
+                <span class="badge badge-hidden">Skrytý</span>
+            {% endif %}
             {{ project.date|date('j. n. Y') }}
         </p>
     </div>
@@ -29,6 +34,19 @@
 
     <aside class="detail-side">
         <section class="card">
+            <h2 class="card-title">Shrnutí</h2>
+            <dl class="data-list">
+                <dt>Moje role</dt>
+                <dd>{{ project.role ?: '—' }}</dd>
+                <dt>Délka projektu</dt>
+                <dd>{{ project.duration ?: '—' }}</dd>
+                <dt>Živá ukázka</dt>
+                <dd>{% if project.url %}<a href="{{ project.url }}" target="_blank" rel="noopener">{{ project.url }}</a>{% else %}—{% endif %}</dd>
+                <dt>Zdrojový kód</dt>
+                <dd>{% if project.repositoryUrl %}<a href="{{ project.repositoryUrl }}" target="_blank" rel="noopener">{{ project.repositoryUrl }}</a>{% else %}—{% endif %}</dd>
+            </dl>
+        </section>
+        <section class="card">
             <h2 class="card-title">Technologie</h2>
             <ul class="chips">
                 {% for skill in project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
@@ -47,6 +65,16 @@
                 <figcaption>Hlavní obrázek (detail)</figcaption>
             </figure>
         </section>
+        {% if project.images is not empty %}
+            <section class="card">
+                <h2 class="card-title">Galerie ({{ project.images|length }})</h2>
+                <div class="gallery-manage-grid">
+                    {% for image in project.images %}
+                        <img src="{{ asset('images/projects/' ~ image.filename) }}" alt="" loading="lazy" class="gallery-thumb">
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
     </aside>
 </div>
 {% endblock %}

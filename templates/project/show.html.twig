@@ -4,7 +4,8 @@
 
 {% block body %}
 {% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
-<article class="article-sizing">
+{% set mainSize = image_size('images/projects/' ~ project.mImage) %}
+<article class="article-sizing article-sizing--wide" data-controller="lightbox">
     <div class="article">
         <a href="{{ path('app_home') }}#projects" class="button back">
             <span aria-hidden="true">←</span> Zpět na projekty
@@ -19,22 +20,111 @@
             {% if project.shortDescription %}
                 <p class="article-lead">{{ project.shortDescription }}</p>
             {% endif %}
-            {% if skills is not empty %}
-                <ul class="tags">
-                    {% for skill in skills %}
-                        <li class="tag">{{ skill }}</li>
-                    {% endfor %}
-                </ul>
+            {% if project.url or project.repositoryUrl %}
+                <div class="project-links">
+                    {% if project.url %}
+                        <a href="{{ project.url }}" class="button primary" target="_blank" rel="noopener">
+                            Živá ukázka <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if project.repositoryUrl %}
+                        <a href="{{ project.repositoryUrl }}" class="button secondary" target="_blank" rel="noopener">
+                            <i class="{{ 'github.com' in project.repositoryUrl ? 'fa-brands fa-github' : 'fa-solid fa-code' }}" aria-hidden="true"></i> Zdrojový kód
+                        </a>
+                    {% endif %}
+                </div>
             {% endif %}
         </header>
 
         <figure class="article-media">
-            <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}" fetchpriority="high">
+            <a href="{{ asset('images/projects/' ~ project.mImage) }}" class="lightbox-trigger"
+               data-lightbox-target="item" data-action="lightbox#open" aria-label="Zvětšit obrázek">
+                <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}" fetchpriority="high"
+                    {%- if mainSize %} width="{{ mainSize.width }}" height="{{ mainSize.height }}"{% endif %}>
+            </a>
         </figure>
 
-        <div class="article-body article-content-long-description">
-            {{ project.longDescription|raw }}
+        <div class="article-layout">
+            <div class="article-body article-content-long-description">
+                {{ project.longDescription|raw }}
+            </div>
+
+            <aside class="project-facts" aria-label="Shrnutí projektu">
+                <dl>
+                    {% if project.role %}
+                        <div>
+                            <dt>Moje role</dt>
+                            <dd>{{ project.role }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if project.duration %}
+                        <div>
+                            <dt>Délka projektu</dt>
+                            <dd>{{ project.duration }}</dd>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <dt>Rok</dt>
+                        <dd><time datetime="{{ project.date|date('Y-m-d') }}">{{ project.date|date('Y') }}</time></dd>
+                    </div>
+                    {% if skills is not empty %}
+                        <div class="project-facts-wide">
+                            <dt>Technologie</dt>
+                            <dd>
+                                <ul class="tags">
+                                    {% for skill in skills %}
+                                        <li class="tag">{{ skill }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </dd>
+                        </div>
+                    {% endif %}
+                </dl>
+            </aside>
         </div>
+
+        {% if project.images is not empty %}
+            <section class="project-gallery" aria-labelledby="gallery-heading">
+                <h2 id="gallery-heading">Galerie</h2>
+                <div class="project-gallery-grid">
+                    {% for image in project.images %}
+                        {% set path = 'images/projects/' ~ image.filename %}
+                        {% set size = image_size(path) %}
+                        <a href="{{ asset(path) }}" class="lightbox-trigger"
+                           data-lightbox-target="item" data-action="lightbox#open"
+                           aria-label="Zvětšit obrázek {{ loop.index }} z galerie">
+                            <img src="{{ asset(path) }}" alt="{{ project.name }} – obrázek {{ loop.index }}" loading="lazy" decoding="async"
+                                {%- if size %} width="{{ size.width }}" height="{{ size.height }}"{% endif %}>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
     </div>
+
+    <dialog class="lightbox" data-lightbox-target="dialog" data-action="click->lightbox#backdropClose keydown->lightbox#keydown" aria-label="Náhled obrázku">
+        <img src="" alt="" data-lightbox-target="image">
+        <button type="button" class="lightbox-btn lightbox-close" data-action="lightbox#close" aria-label="Zavřít">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="lightbox-btn lightbox-prev" data-action="lightbox#prev" data-lightbox-target="nav" aria-label="Předchozí obrázek">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="lightbox-btn lightbox-next" data-action="lightbox#next" data-lightbox-target="nav" aria-label="Další obrázek">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <p class="lightbox-counter" data-lightbox-target="counter" aria-live="polite"></p>
+    </dialog>
 </article>
+
+{% if otherProjects is not empty %}
+    <section class="related-projects" aria-labelledby="related-heading">
+        <h2 id="related-heading">Další projekty</h2>
+        <div class="related-projects-grid">
+            {% for other in otherProjects %}
+                {{ include('project/_card.html.twig', {project: other}) }}
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
 {% endblock %}
