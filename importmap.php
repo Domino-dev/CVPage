@@ -80,7 +80,8 @@ return [
     'quill-toggle-fullscreen-button' => [
         'version' => '0.1.4',
     ],
+    // jsDelivr's +esm build of 3.0.0 is broken – a local copy of the original build is used instead
     'quill-html-edit-button' => [
-        'version' => '3.0.0',
+        'path' => './assets/lib/quill-html-edit-button.js',
     ],
 ];
