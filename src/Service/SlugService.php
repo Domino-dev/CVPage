@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\SlugRedirect;
 use Cocur\Slugify\Slugify;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,5 +32,70 @@ class SlugService
         }
 
         return $slug;
+    }
+
+    /**
+     * Regenerates the slug of an edited entity (needs getId/getSlug/setSlug) from $text.
+     * When the slug changes, the old one is remembered as a redirect so existing links keep working.
+     * Call before flush.
+     */
+    public function updateSlug(object $entity, string $text): void
+    {
+        $class = $this->em->getClassMetadata($entity::class)->getName();
+        $oldSlug = $entity->getSlug();
+        $newSlug = $this->generateUnique($text, $class, current: $entity);
+
+        if ($oldSlug === $newSlug) {
+            return;
+        }
+
+        $entity->setSlug($newSlug);
+
+        $repo = $this->em->getRepository(SlugRedirect::class);
+
+        // the new slug is a live URL again – a redirect with the same slug would never be used
+        if ($stale = $repo->findOneBy(['entityClass' => $class, 'oldSlug' => $newSlug])) {
+            $this->em->remove($stale);
+        }
+
+        if ($oldSlug === null || $oldSlug === '' || $entity->getId() === null) {
+            return;
+        }
+
+        $redirect = $repo->findOneBy(['entityClass' => $class, 'oldSlug' => $oldSlug]);
+        if ($redirect) {
+            $redirect->setTargetId($entity->getId());
+        } else {
+            $this->em->persist(new SlugRedirect($class, $oldSlug, $entity->getId()));
+        }
+    }
+
+    /**
+     * Finds the entity an old slug used to belong to, or null.
+     *
+     * @template T of object
+     * @param class-string<T> $entityClass
+     * @return T|null
+     */
+    public function findByOldSlug(string $entityClass, string $slug): ?object
+    {
+        $redirect = $this->em->getRepository(SlugRedirect::class)
+            ->findOneBy(['entityClass' => $entityClass, 'oldSlug' => $slug]);
+
+        return $redirect ? $this->em->find($entityClass, $redirect->getTargetId()) : null;
+    }
+
+    /**
+     * Removes all redirects of an entity that is being deleted. Call before flush.
+     */
+    public function removeRedirects(object $entity): void
+    {
+        $class = $this->em->getClassMetadata($entity::class)->getName();
+        $redirects = $this->em->getRepository(SlugRedirect::class)
+            ->findBy(['entityClass' => $class, 'targetId' => $entity->getId()]);
+
+        foreach ($redirects as $redirect) {
+            $this->em->remove($redirect);
+        }
     }
 }

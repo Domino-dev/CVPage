@@ -72,7 +72,7 @@ final class ExperienceController extends AbstractController
 
         if($form->isSubmitted() && $form->isValid()){
 
-            $experience->setSlug($slugService->generateUnique($experience->getCompany(), Experience::class, current: $experience));
+            $slugService->updateSlug($experience, $experience->getCompany());
 
             $emi->flush();
 
@@ -88,10 +88,11 @@ final class ExperienceController extends AbstractController
     }
 
     #[Route('/admin/experience/delete/{slug}',name: 'app_admin_experience_delete', methods: ['POST'])]
-    public function delete(Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(SlugService $slugService, Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
 
         if ($this->isCsrfTokenValid('delete' . $experience->getSlug(),$submittedToken)){
+            $slugService->removeRedirects($experience);
             $emi->remove($experience);
             $emi->flush();
 

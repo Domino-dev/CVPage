@@ -91,7 +91,7 @@ final class ProjectController extends AbstractController
 
             $imagesUploadDir = $this->getParameter('projects_uploads_directory');
 
-            $project->setSlug($slugService->generateUnique($project->getName(), Project::class, current: $project));
+            $slugService->updateSlug($project, $project->getName());
 
             /** @var UploadedFile|null $mImage */
             $mImage = $form->get('mImage')->getData();
@@ -137,7 +137,7 @@ final class ProjectController extends AbstractController
     }
 
     #[Route('/admin/project/delete/{slug}',name: 'app_admin_project_delete', methods: ['POST'])]
-    public function delete(ProjectService $projectService, Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Project $project, EntityManagerInterface $emi):RedirectResponse{
+    public function delete(ProjectService $projectService, SlugService $slugService, Request $request,#[MapEntity(mapping: ['slug' => 'slug'])] Project $project, EntityManagerInterface $emi):RedirectResponse{
         $submittedToken = $request->request->get('_token');
 
         if ($this->isCsrfTokenValid('delete' . $project->getSlug(),$submittedToken)){
@@ -149,6 +149,7 @@ final class ProjectController extends AbstractController
             );
             $projectService->deleteGalleryFiles($project, $this->getParameter('projects_uploads_directory'));
 
+            $slugService->removeRedirects($project);
             $emi->remove($project);
             $emi->flush();
 
