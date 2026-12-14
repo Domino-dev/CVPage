@@ -42,7 +42,7 @@ final class ProfileController extends AbstractController
     #[Route('/admin/profile/new',name:'app_admin_profile_new')]
     public function new(Request $request, EntityManagerInterface $emi, ProfileRepository $profileRepository): Response{
 
-        // web počítá s jediným profilem
+        // the site expects a single profile
         if ($existing = $profileRepository->findOneBy([])) {
             return $this->redirectToRoute('app_admin_profile_show', ['id' => $existing->getId()]);
         }

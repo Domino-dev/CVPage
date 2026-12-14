@@ -1,8 +1,8 @@
-// Delegované listenery – fungují i pro obsah načtený přes Turbo a registrují se jen jednou.
+// Delegated listeners – they also work for content loaded via Turbo and are registered only once.
 document.addEventListener('click', (event) => {
     const target = event.target;
 
-    // přidání dovednosti do kolekce
+    // add a skill to the collection
     const addButton = target.closest('[data-skill-add]');
     if (addButton) {
         const collection = addButton.closest('form')?.querySelector('[data-skill-collection]');
@@ -10,21 +10,21 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    // odebrání dovednosti
+    // remove a skill
     const removeButton = target.closest('[data-skill-remove]');
     if (removeButton) {
         removeButton.closest('.skill-item')?.remove();
         return;
     }
 
-    // zavření flash zprávy
+    // close a flash message
     const flashClose = target.closest('[data-flash-close]');
     if (flashClose) {
         flashClose.closest('.flash')?.remove();
         return;
     }
 
-    // mobilní menu
+    // mobile menu
     const menuToggle = target.closest('[data-admin-menu-toggle]');
     if (menuToggle) {
         const open = menuToggle.getAttribute('aria-expanded') !== 'true';
@@ -34,7 +34,7 @@ document.addEventListener('click', (event) => {
 });
 
 function addSkill(collection) {
-    // další volný index = nejvyšší existující + 1 (po odebrání položek by počet kolidoval)
+    // next free index = highest existing + 1 (after removing items, the count would collide)
     const indexes = Array.from(collection.querySelectorAll('input[name]'))
         .map(input => Number(input.name.match(/\[skills\]\[(\d+)\]/)?.[1]))
         .filter(Number.isFinite);
@@ -48,7 +48,7 @@ function addSkill(collection) {
     item.querySelector('input')?.focus();
 }
 
-// Enter v poli dovednosti přidá další řádek místo odeslání formuláře
+// Enter in a skill field adds another row instead of submitting the form
 document.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
     const input = event.target.closest('.skill-item input');

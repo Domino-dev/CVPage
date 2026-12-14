@@ -37,7 +37,7 @@
         {% for row in [firstRow, secondRow] %}
         <div class="scroller {{ loop.first ? 'first' : 'second' }}"{% if loop.last %} data-direction="right"{% endif %}>
             <ul class="tag-list scroller__inner">
-                {# druhá řada je krátká, proto ji opakujeme, aby marquee vyplnil i široké monitory #}
+                {# the second row is short, so we repeat it so the marquee fills wide monitors too #}
                 {% for i in 1..(loop.last ? 2 : 1) %}
                     {% for name, file in row %}
                         <li{% if i > 1 %} aria-hidden="true"{% endif %}><img src="/images/programming/{{ file }}"{% if file in ['node.png', 'monogame.png'] %} class="logo-color"{% endif %} alt="{{ name }}" title="{{ name }}" loading="lazy" width="90" height="90"></li>
@@ -98,7 +98,7 @@
             <h2>VZDĚLÁNÍ A PRACOVNÍ ZKUŠENOSTI</h2>
             <div id="experience-items">
             {% for specificExperience in experience %}
-                {# prázdný Quill editor ukládá "<p><br></p>", proto se kontroluje text bez tagů #}
+                {# an empty Quill editor saves "<p><br></p>", so the text is checked without tags #}
                 {% set tag = specificExperience.longDescription|striptags|trim is not empty ? 'a' : 'div' %}
                 <{{ tag }} class="experience-item"{% if tag == 'a' %} href="{{ path('app_experience_show', {'slug': specificExperience.slug}) }}"{% endif %}>
                     <p class="date">{{ specificExperience.dateFrom|date('Y') }} – {{ specificExperience.dateTo ? specificExperience.dateTo|date('Y') : 'současnost' }}</p>

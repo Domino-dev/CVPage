@@ -13,7 +13,7 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * Náhodná demo data pro lokální vývoj: php bin/console doctrine:fixtures:load
+ * Random demo data for local development: php bin/console doctrine:fixtures:load
  */
 class DemoFixtures extends Fixture
 {
@@ -105,7 +105,7 @@ class DemoFixtures extends Fixture
                 ->setPosition($role)
                 ->setSlug($slugify->slugify($company).'-'.($i + 1))
                 ->setShortDescription($this->pick(self::SENTENCES, 1)[0])
-                // první položka je aktuální práce, některé záměrně bez detailu
+                // the first item is the current job, some intentionally without a detail
                 ->setDateFrom(new \DateTime("$from-09-01"))
                 ->setDateTo(0 === $i ? null : new \DateTime(($from + random_int(1, 2)).'-06-30'))
                 ->setCreated($now);

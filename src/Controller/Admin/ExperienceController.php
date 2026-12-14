@@ -27,7 +27,7 @@ final class ExperienceController extends AbstractController
         ]);
     }
 
-    // priority: -1 – jinak by "/admin/experience/new" spadlo do téhle routy jako slug "new"
+    // priority: -1 – otherwise "/admin/experience/new" would match this route with slug "new"
     #[Route('/admin/experience/{slug}', name: 'app_admin_experience_show', priority: -1)]
     public function show(#[MapEntity(mapping: ['slug' => 'slug'])] Experience $experience): Response{
         return $this->render('admin/experience/show.html.twig', [

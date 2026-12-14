@@ -22,7 +22,7 @@
     --logo-filter: none;
     --photo-filter: none;
 
-    /* štítky typu projektu */
+    /* project type tags */
     --tag-work-bg: #E7F5FF;
     --tag-work-text: #1C3FAA;
     --tag-personal-bg: #E6FCF5;
@@ -30,7 +30,7 @@
     --tag-school-bg: #FFF4E6;
     --tag-school-text: #C2410C;
 
-    /* zpětná kompatibilita (admin.css) */
+    /* backward compatibility (admin.css) */
     --gray: var(--color-muted);
     --light-gray: var(--color-surface);
 
@@ -38,7 +38,7 @@
     --font-heading: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    /* tvary a stíny */
+    /* shapes and shadows */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 20px;
@@ -53,10 +53,10 @@
 
 /* ========================= */
 /*         DARK MODE         */
-/*  data-theme nastavuje     */
-/*  skript v base.html.twig  */
-/*  (systém / volba tlačítka)*/
-/*  admin zůstává světlý     */
+/*  data-theme is set by     */
+/*  a script in base.html.twig */
+/*  (system / toggle choice) */
+/*  admin stays light        */
 /* ========================= */
 
 :root {
@@ -84,7 +84,7 @@
     --color-header-bg: rgba(11, 11, 12, .75);
     --color-header-bg-solid: rgba(11, 11, 12, .96);
     --color-badge-bg: rgba(24, 24, 27, .85);
-    /* černobílá loga → bílá, fotky jemně ztlumit, aby nesvítily */
+    /* black-and-white logos → white, slightly dim photos so they don't glare */
     --logo-filter: invert(1);
     --photo-filter: brightness(.78);
 
@@ -243,7 +243,7 @@ a {
     transform: scale(1.12);
 }
 
-/* ---------- přepínač světlý / tmavý režim ---------- */
+/* ---------- light / dark mode toggle ---------- */
 
 .theme-toggle {
     display: inline-grid;
@@ -285,7 +285,7 @@ a {
     transition: transform .5s var(--ease-out), opacity .3s ease;
 }
 
-/* tmavý režim → měsíc: slunce se zvětší, výřez ho „ukousne“, paprsky se zatočí a zmizí */
+/* dark mode → moon: the sun grows, a cutout "bites" it, the rays spin and disappear */
 [data-theme="dark"] .theme-sun {
     transform: scale(1.75);
 }
@@ -299,7 +299,7 @@ a {
     transform: rotate(-45deg) scale(.4);
 }
 
-/* plynulé prolnutí celé stránky při přepnutí (View Transitions API) */
+/* smooth cross-fade of the whole page on toggle (View Transitions API) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: .35s;
@@ -618,7 +618,7 @@ main {
         --nav-height: 64px;
     }
 
-    /* backdrop-filter by z hlavičky udělal containing block pro fixní menu */
+    /* backdrop-filter would make the header a containing block for the fixed menu */
     .site-header {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;

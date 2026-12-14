@@ -23,7 +23,7 @@
     --a-shadow-hover: 0 4px 16px rgba(0, 0, 0, .08);
     --a-sidebar: 248px;
 
-    /* zpětná kompatibilita */
+    /* backward compatibility */
     --gray: #525252;
     --light-gray: #F5F5F7;
 }

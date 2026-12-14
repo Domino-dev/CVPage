@@ -8,7 +8,7 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Zpřístupní profil ve všech šablonách (např. v patičce): {{ site_profile().email }}
+ * Makes the profile available in all templates (e.g. in the footer): {{ site_profile().email }}
  */
 class ProfileExtension extends AbstractExtension
 {

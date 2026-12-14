@@ -16,7 +16,7 @@ class SlugService
     }
 
     /**
-     * @param object|null $current upravovaná entita – její vlastní slug se nepočítá jako kolize
+     * @param object|null $current the entity being edited – its own slug does not count as a collision
      */
     public function generateUnique(string $text, string $entityClass, string $field = 'slug', ?object $current = null): string
     {

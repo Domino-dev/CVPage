@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-{# admin-root: administrace zůstává vždy světlá (dark mode z app.css se jí netýká) #}
+{# admin-root: the admin always stays light (dark mode from app.css doesn't apply to it) #}
 <html lang="cs" class="admin-root">
     <head>
         <meta charset="UTF-8">
         <meta name="color-scheme" content="light">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
-        {# administrace má vlastní styly – při přechodu z/na web ať Turbo načte stránku celou #}
+        {# the admin has its own styles – when switching to/from the site, let Turbo do a full page load #}
         <meta name="turbo-visit-control" content="reload">
         <title>{% block title %}Administrace{% endblock %} | Admin</title>
         <link rel="icon" href="{{ asset('images/icon.png') }}">

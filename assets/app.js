@@ -18,8 +18,8 @@ function setMenuOpen(open) {
     toggle.setAttribute('aria-label', open ? 'Zavřít menu' : 'Otevřít menu');
 }
 
-// ---------- světlý / tmavý režim ----------
-// Výchozí stav nastavuje inline skript v base.html.twig (ještě před vykreslením).
+// ---------- light / dark mode ----------
+// The initial state is set by an inline script in base.html.twig (before rendering).
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 function storedTheme() {
@@ -50,7 +50,7 @@ function toggleTheme() {
     try {
         localStorage.setItem('theme', next);
     } catch (e) {
-        // bez úložiště se volba jen nezapamatuje
+        // without storage the choice just isn't remembered
     }
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,12 +61,12 @@ function toggleTheme() {
     }
 }
 
-// když si uživatel nic nevybral, sleduj změnu režimu v systému
+// if the user hasn't chosen anything, follow the system mode change
 darkQuery.addEventListener('change', (event) => {
     if (!storedTheme()) applyTheme(event.matches ? 'dark' : 'light');
 });
 
-// Delegované listenery se registrují jednou a přežijí Turbo navigaci.
+// Delegated listeners are registered once and survive Turbo navigation.
 document.addEventListener('click', (event) => {
     if (event.target.closest('[data-theme-toggle]')) {
         toggleTheme();
@@ -86,9 +86,9 @@ document.addEventListener('turbo:load', () => {
     syncThemeToggle();
 
     setTimeout(() => {
-        // chybové hlášky nechat, ať je uživatel stihne přečíst
+        // keep error messages so the user has time to read them
         document.querySelectorAll('.flash-success').forEach(flash => flash.remove());
-    }, 10000); // 10 sekund
+    }, 10000); // 10 seconds
 });
 
 document.addEventListener('turbo:before-cache', () => setMenuOpen(false));

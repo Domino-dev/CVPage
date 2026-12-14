@@ -190,7 +190,7 @@
     filter: var(--logo-filter);
 }
 
-/* barevná loga (Node.js, MonoGame) se v dark mode neinvertují */
+/* colored logos (Node.js, MonoGame) aren't inverted in dark mode */
 .tag-list li img.logo-color {
     filter: none;
     width: 90px;
@@ -321,7 +321,7 @@
     border-color: var(--color-border-strong);
 }
 
-/* celá karta je klikací, ale obsah zůstává sémantický */
+/* the whole card is clickable, but the content stays semantic */
 .project-link {
     position: absolute;
     inset: 0;

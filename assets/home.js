@@ -1,10 +1,10 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Při zapnutém Turbo se spustí obě události – init musí být idempotentní.
+// With Turbo enabled both events fire – init must be idempotent.
 document.addEventListener('DOMContentLoaded', initPage);
 document.addEventListener('turbo:load', initPage);
 
-// Globální listenery registrujeme jen jednou (skript v <head> se při Turbo navigaci znovu nespouští).
+// Global listeners are registered only once (the script in <head> doesn't rerun on Turbo navigation).
 let ticking = false;
 window.addEventListener('scroll', () => {
     if (ticking) return;
@@ -40,7 +40,7 @@ function initializeObservers() {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
-                observer.unobserve(entry.target); // šetří výkon
+                observer.unobserve(entry.target); // saves performance
             }
         });
     }, { threshold: 0.1 });

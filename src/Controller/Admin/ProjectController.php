@@ -29,7 +29,7 @@ final class ProjectController extends AbstractController
         ]);
     }
 
-    // priority: -1 – jinak by "/admin/project/new" spadlo do téhle routy jako slug "new"
+    // priority: -1 – otherwise "/admin/project/new" would match this route with slug "new"
     #[Route('/admin/project/{slug}', name: 'app_admin_project_show', priority: -1)]
     public function read(#[MapEntity(mapping: ['slug' => 'slug'])] Project $project): Response{
         return $this->render('admin/project/show.html.twig', [
