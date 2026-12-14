@@ -63,6 +63,7 @@ class DemoFixtures extends Fixture
             ->setLocation('Praha, Česko')
             ->setPosition('PHP / Symfony vývojář')
             ->setEmail('domino.st@seznam.cz')
+            ->setOpenToWork(true)
             ->setShortDescription('Baví mě stavět rychlé a přehledné webové aplikace.')
             ->setLongDescription('<p>'.implode(' ', $this->pick(self::SENTENCES, 3)).'</p>')
             ->setCreated($now);

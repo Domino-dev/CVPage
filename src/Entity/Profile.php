@@ -35,6 +35,10 @@ class Profile
     #[ORM\Column(name:'long_description',type: Types::TEXT)]
     private ?string $longDescription = null;
 
+    /** Shows the "open to work" status above the name on the homepage and the job offer heading in the footer. */
+    #[ORM\Column(name: 'open_to_work', options: ['default' => false])]
+    private bool $openToWork = false;
+
     #[ORM\Column]
     private ?\DateTime $created = null;
 
@@ -123,6 +127,18 @@ class Profile
     public function setLongDescription(string $longDescription): static
     {
         $this->longDescription = $longDescription;
+
+        return $this;
+    }
+
+    public function isOpenToWork(): bool
+    {
+        return $this->openToWork;
+    }
+
+    public function setOpenToWork(bool $openToWork): static
+    {
+        $this->openToWork = $openToWork;
 
         return $this;
     }

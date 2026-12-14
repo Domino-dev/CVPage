@@ -9,6 +9,7 @@ use Ehyiah\QuillJsBundle\DTO\Fields\InlineField\LinkField;
 use Ehyiah\QuillJsBundle\DTO\QuillGroup;
 use Ehyiah\QuillJsBundle\Form\QuillType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -47,6 +48,11 @@ class ProfileFormType extends AbstractType
                         new LinkField(),
                     ),
                 ],
+            ])
+            ->add('openToWork', CheckboxType::class, [
+                'label' => 'Hledám práci',
+                'required' => false,
+                'help' => 'Nad jménem na úvodní stránce se zobrazí „Otevřen novým kariérním výzvám“ a v patičce „Máte zajímavou pracovní nabídku?“.',
             ])
             ->add('save',SubmitType::class,['label' => 'Uložit']);
     }

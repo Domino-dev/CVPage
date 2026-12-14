@@ -5,12 +5,12 @@
     <div class="sizing-header">
         <div id="header">
             <div id="header-name">
-                {# Stav "Otevřen novým kariérním výzvám" - dočasně skryto
+                {% if profile.openToWork %}
                 <div id="header-name-status">
                     <span id="header-name-status-indicator" aria-hidden="true"></span>
                     <p id="small-header">Otevřen novým kariérním výzvám</p>
                 </div>
-                #}
+                {% endif %}
                 <h1>{{ profile.firstName }}<br/>{{ profile.lastName }}</h1>
             </div>
             <div id="sub-header">

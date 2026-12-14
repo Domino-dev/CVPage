@@ -29,6 +29,14 @@
                 <dt>Pozice</dt><dd>{{ profile.position }}</dd>
                 <dt>Lokalita</dt><dd>{{ profile.location }}</dd>
                 <dt>E-mail</dt><dd>{{ profile.email ?: '—' }}</dd>
+                <dt>Hledám práci</dt>
+                <dd>
+                    {% if profile.openToWork %}
+                        <span class="badge badge-visible">Ano – zobrazeno na webu</span>
+                    {% else %}
+                        <span class="badge">Ne</span>
+                    {% endif %}
+                </dd>
             </dl>
         </section>
 

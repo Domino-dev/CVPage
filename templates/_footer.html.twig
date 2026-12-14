@@ -4,7 +4,9 @@
     <div class="footer-inner">
         <div class="footer-cta">
             <p class="footer-eyebrow">Kontakt</p>
-            {# <h2 class="footer-title">Máte zajímavou pracovní nabídku?</h2> #}
+            {% if site_profile().openToWork ?? false %}
+            <h2 class="footer-title">Máte zajímavou pracovní nabídku?</h2>
+            {% endif %}
             <div class="footer-actions">
                 {% if email %}
                 <a class="footer-button" href="mailto:{{ email }}">
