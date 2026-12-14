@@ -19,22 +19,22 @@ class ProjectService
             if(!empty($sImage) && $sImage instanceof UploadedFile){
                 $sImageName = 's_'.uniqid().'.jpg';
                 $sImageImagine = $imagine->open($sImage->getPathname());
-                $sImageImagine->thumbnail(new Box(1200, 800), ImageInterface::THUMBNAIL_INSET)
-                ->save($imagesUploadDir.'/'.$sImageName,[
-                        'jpeg_quality' => 100,
-                        'jpeg_progressive' => true
-                    ]);
+                $this->saveJpegAndWebp(
+                    $sImageImagine->thumbnail(new Box(1200, 800), ImageInterface::THUMBNAIL_INSET),
+                    $imagesUploadDir.'/'.$sImageName,
+                    100,
+                );
                 $project->setSImage($sImageName);
             }
 
             if(!empty($mImage)){                
                 $mImageName = $mImageName = 'm_'.uniqid().'.jpg';
                 $mImageImagine = $imagine->open($mImage->getPathname());
-                $mImageImagine->thumbnail(new Box(1200, 800), ImageInterface::THUMBNAIL_INSET)
-                ->save($imagesUploadDir.'/'.$mImageName,[
-                    'jpeg_quality' => 100,
-                    'jpeg_progressive' => true
-                ]);
+                $this->saveJpegAndWebp(
+                    $mImageImagine->thumbnail(new Box(1200, 800), ImageInterface::THUMBNAIL_INSET),
+                    $imagesUploadDir.'/'.$mImageName,
+                    100,
+                );
 
                 $project->setMImage($mImageName);
             } 
@@ -43,15 +43,11 @@ class ProjectService
 
     public function deleteImages(string $mImage, string $sImage, string $imagesUplaodDir){
         if(!empty($mImage)){
-            if(file_exists($imagesUplaodDir.'/'.$mImage)){
-                unlink($imagesUplaodDir.'/'.$mImage);
-            }
+            $this->deleteImageFile($imagesUplaodDir.'/'.$mImage);
         }
 
         if(!empty($sImage)){
-            if(file_exists($imagesUplaodDir.'/'.$sImage)){
-                unlink($imagesUplaodDir.'/'.$sImage);
-            }
+            $this->deleteImageFile($imagesUplaodDir.'/'.$sImage);
         }
     }
 
@@ -78,12 +74,11 @@ class ProjectService
             }
 
             $filename = 'g_'.uniqid().'.jpg';
-            $imagine->open($file->getPathname())
-                ->thumbnail(new Box(1600, 1200), ImageInterface::THUMBNAIL_INSET)
-                ->save($imagesUploadDir.'/'.$filename, [
-                    'jpeg_quality' => 90,
-                    'jpeg_progressive' => true,
-                ]);
+            $this->saveJpegAndWebp(
+                $imagine->open($file->getPathname())->thumbnail(new Box(1600, 1200), ImageInterface::THUMBNAIL_INSET),
+                $imagesUploadDir.'/'.$filename,
+                90,
+            );
 
             $project->addImage((new ProjectImage())->setFilename($filename)->setPosition($position++));
         }
@@ -94,10 +89,7 @@ class ProjectService
      */
     public function removeGalleryImage(Project $project, ProjectImage $image, string $imagesUploadDir): void
     {
-        $path = $imagesUploadDir.'/'.$image->getFilename();
-        if (is_file($path)) {
-            unlink($path);
-        }
+        $this->deleteImageFile($imagesUploadDir.'/'.$image->getFilename());
 
         $project->removeImage($image);
     }
@@ -108,9 +100,34 @@ class ProjectService
     public function deleteGalleryFiles(Project $project, string $imagesUploadDir): void
     {
         foreach ($project->getImages() as $image) {
-            $path = $imagesUploadDir.'/'.$image->getFilename();
-            if (is_file($path)) {
-                unlink($path);
+            $this->deleteImageFile($imagesUploadDir.'/'.$image->getFilename());
+        }
+    }
+
+    /**
+     * Saves the image as a JPEG and next to it a smaller WebP copy with the same name
+     * (s_abc.jpg → s_abc.webp), which templates serve via <picture> (see the webp_asset() Twig function).
+     */
+    private function saveJpegAndWebp(ImageInterface $image, string $jpegPath, int $jpegQuality): void
+    {
+        $image->save($jpegPath, [
+            'jpeg_quality' => $jpegQuality,
+            'jpeg_progressive' => true,
+        ]);
+
+        $image->save(WebpConverter::webpPath($jpegPath), [
+            'webp_quality' => WebpConverter::QUALITY,
+        ]);
+    }
+
+    /**
+     * Deletes an image file together with its WebP copy.
+     */
+    private function deleteImageFile(string $path): void
+    {
+        foreach ([$path, WebpConverter::webpPath($path)] as $file) {
+            if (is_file($file)) {
+                unlink($file);
             }
         }
     }

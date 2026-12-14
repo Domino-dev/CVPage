@@ -5,6 +5,7 @@
 {% block body %}
 {% set skills = project.skills|split(';')|map(s => s|trim)|filter(s => s is not empty) %}
 {% set mainSize = image_size('images/projects/' ~ project.mImage) %}
+{% set mainWebp = webp_asset('images/projects/' ~ project.mImage) %}
 <article class="article-sizing article-sizing--wide" data-controller="lightbox">
     <div class="article">
         <a href="{{ path('app_home') }}#projects" class="button back">
@@ -37,10 +38,14 @@
         </header>
 
         <figure class="article-media">
-            <a href="{{ asset('images/projects/' ~ project.mImage) }}" class="lightbox-trigger"
+            {# the lightbox opens the href – the WebP copy when there is one (smaller download) #}
+            <a href="{{ mainWebp ?: asset('images/projects/' ~ project.mImage) }}" class="lightbox-trigger"
                data-lightbox-target="item" data-action="lightbox#open" aria-label="Zvětšit obrázek">
-                <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}" fetchpriority="high"
-                    {%- if mainSize %} width="{{ mainSize.width }}" height="{{ mainSize.height }}"{% endif %}>
+                <picture>
+                    {% if mainWebp %}<source srcset="{{ mainWebp }}" type="image/webp">{% endif %}
+                    <img src="{{ asset('images/projects/' ~ project.mImage) }}" alt="{{ project.name }}" fetchpriority="high"
+                        {%- if mainSize %} width="{{ mainSize.width }}" height="{{ mainSize.height }}"{% endif %}>
+                </picture>
             </a>
         </figure>
 
@@ -90,11 +95,15 @@
                     {% for image in project.images %}
                         {% set path = 'images/projects/' ~ image.filename %}
                         {% set size = image_size(path) %}
-                        <a href="{{ asset(path) }}" class="lightbox-trigger"
+                        {% set webp = webp_asset(path) %}
+                        <a href="{{ webp ?: asset(path) }}" class="lightbox-trigger"
                            data-lightbox-target="item" data-action="lightbox#open"
                            aria-label="Zvětšit obrázek {{ loop.index }} z galerie">
-                            <img src="{{ asset(path) }}" alt="{{ project.name }} – obrázek {{ loop.index }}" loading="lazy" decoding="async"
-                                {%- if size %} width="{{ size.width }}" height="{{ size.height }}"{% endif %}>
+                            <picture>
+                                {% if webp %}<source srcset="{{ webp }}" type="image/webp">{% endif %}
+                                <img src="{{ asset(path) }}" alt="{{ project.name }} – obrázek {{ loop.index }}" loading="lazy" decoding="async"
+                                    {%- if size %} width="{{ size.width }}" height="{{ size.height }}"{% endif %}>
+                            </picture>
                         </a>
                     {% endfor %}
                 </div>

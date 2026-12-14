@@ -153,6 +153,11 @@ img {
     height: auto;
 }
 
+/* <picture> only picks the WebP/JPEG source – layout is driven by the <img> inside */
+picture {
+    display: contents;
+}
+
 a {
     color: var(--color-text-soft);
 }

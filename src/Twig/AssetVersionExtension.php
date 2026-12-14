@@ -2,6 +2,7 @@
 
 namespace App\Twig;
 
+use App\Service\WebpConverter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -12,6 +13,9 @@ use Twig\TwigFunction;
  *
  * image_size('images/x.jpg') returns {width, height} (or null) so <img> can get its dimensions
  * and the page doesn't jump while images load.
+ *
+ * webp_asset('images/x.jpg') returns the versioned URL of the WebP copy (images/x.webp), or null
+ * when it doesn't exist or is older than the original – use it as <source> inside <picture>.
  */
 class AssetVersionExtension extends AbstractExtension
 {
@@ -26,6 +30,7 @@ class AssetVersionExtension extends AbstractExtension
         return [
             new TwigFunction('versioned_asset', $this->versionedAsset(...)),
             new TwigFunction('image_size', $this->imageSize(...)),
+            new TwigFunction('webp_asset', $this->webpAsset(...)),
         ];
     }
 
@@ -45,5 +50,15 @@ class AssetVersionExtension extends AbstractExtension
         $size = @getimagesize($this->publicDir.'/'.ltrim($path, '/'));
 
         return $size ? ['width' => $size[0], 'height' => $size[1]] : null;
+    }
+
+    public function webpAsset(string $path): ?string
+    {
+        $source = $this->publicDir.'/'.ltrim($path, '/');
+        if (!is_file($source) || !WebpConverter::isFresh($source)) {
+            return null;
+        }
+
+        return $this->versionedAsset(WebpConverter::webpPath(ltrim($path, '/')));
     }
 }

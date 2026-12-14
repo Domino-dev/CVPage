@@ -20,13 +20,19 @@
         </div>
     </div>
     <div id="photo-splitter">
-        <img src="{{ versioned_asset('images/splitter.jpg') }}" alt="" fetchpriority="high">
+        <picture>
+            {% if webp_asset('images/splitter.jpg') %}<source srcset="{{ webp_asset('images/splitter.jpg') }}" type="image/webp">{% endif %}
+            <img src="{{ versioned_asset('images/splitter.jpg') }}" alt="" fetchpriority="high">
+        </picture>
     </div>
     <div class="main-sizing">
         <section id="about-me">
             <div id="about-me-section">
                 <h2>O MNĚ</h2>
-                <img src="{{ versioned_asset('images/me.jpg') }}" alt="{{ profile.firstName }} {{ profile.lastName }}" class="scroll-reveal" loading="lazy" width="500" height="500">
+                <picture>
+                    {% if webp_asset('images/me.jpg') %}<source srcset="{{ webp_asset('images/me.jpg') }}" type="image/webp">{% endif %}
+                    <img src="{{ versioned_asset('images/me.jpg') }}" alt="{{ profile.firstName }} {{ profile.lastName }}" class="scroll-reveal" loading="lazy" width="500" height="500">
+                </picture>
                 <h3 id="about-me-sub-header" class="scroll-reveal">{{ profile.shortDescription }}</h3>
                 <div id="about-me-text" class="scroll-reveal">{{ profile.longDescription|raw }}</div>
             </div>
